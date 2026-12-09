@@ -1,0 +1,1048 @@
+
+/* =========================================
+   CONFIGURACION GENERAL
+========================================= */
+
+
+:root {
+    --navy: #2F3E51;
+    --navy-light: #1F3B34;
+    --blue: #C86A4A;
+    --blue-light: #E8EBDD;
+    --cyan: #A3B18A;
+    --background: #F2EDE1;
+    --white: #FAF8F2;
+    --text: #2F3E51;
+    --muted: #7D8575;
+    --border: #E5DFD2;
+    --shadow: 0 8px 25px rgba(47, 62, 81, 0.08);
+}
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =========================================
+   ESTRUCTURA PRINCIPAL
+========================================= */
+
+.app-layout {
+    min-height: 100vh;
+    display: flex;
+}
+
+/* =========================================
+   BARRA LATERAL
+========================================= */
+
+.sidebar {
+    width: 255px;
+    min-width: 255px;
+    min-height: 100vh;
+    background: var(--navy);
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1000;
+}
+
+.sidebar-brand {
+    padding: 8px 12px 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    margin-bottom: 25px;
+}
+
+.sidebar-brand h2,
+.sidebar-brand h3 {
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-brand p {
+    color: #a9bad0;
+    font-size: 12px;
+    margin: 7px 0 0;
+}
+
+.sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-menu button {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #b8c5d6;
+    padding: 13px 15px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+.sidebar-menu button:hover {
+    background: var(--navy-light);
+    color: white;
+    transform: translateX(3px);
+}
+
+.sidebar-menu button.active {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 5px 15px rgba(40, 120, 232, 0.25);
+}
+
+.sidebar-menu button i {
+    margin-right: 12px;
+    font-size: 17px;
+    vertical-align: middle;
+}
+
+.sidebar button#btnCerrarSesion {
+    margin-top: auto;
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    color: #f3a8a8;
+    padding: 13px;
+    transition: 0.2s;
+}
+
+.sidebar button#btnCerrarSesion:hover {
+    background: #a93645;
+    color: white;
+}
+
+/* =========================================
+   CONTENIDO PRINCIPAL
+========================================= */
+
+.main-content {
+    width: calc(100% - 255px);
+    min-height: 100vh;
+    margin-left: 255px;
+    padding: 30px 38px;
+}
+
+.top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.top-header h1 {
+    font-size: 24px;
+    font-weight: 750;
+    margin: 0;
+    color: var(--navy);
+}
+
+.top-header p {
+    color: var(--muted);
+    margin: 5px 0 0;
+}
+
+/* =========================================
+   BIENVENIDA DEL PANEL
+========================================= */
+
+.welcome-banner {
+    background: linear-gradient(120deg, #1c4f91, #2878e8 65%, #18b6c9);
+    color: white;
+    border-radius: 18px;
+    padding: 32px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(40, 120, 232, 0.16);
+}
+
+.welcome-banner h2 {
+    color: white;
+    font-size: 27px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.welcome-banner p {
+    color: rgba(255,255,255,0.85);
+    margin: 0;
+    font-size: 14px;
+    max-width: 600px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   TARJETAS DEL INICIO
+========================================= */
+
+.dashboard-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 23px;
+    min-height: 145px;
+    height: 100%;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.25s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    border-color: #c7dcff;
+    box-shadow: 0 12px 28px rgba(35, 90, 160, 0.12);
+}
+
+.dashboard-card i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 12px;
+    font-size: 21px;
+    margin-bottom: 17px;
+}
+
+.dashboard-card h5 {
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.dashboard-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* =========================================
+   SECCIONES Y TITULOS
+========================================= */
+
+.content-section {
+    animation: aparecer 0.3s ease;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.section-top h2 {
+    color: var(--navy);
+    font-size: 24px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.section-eyebrow {
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+/* =========================================
+   TARJETAS DE CONTENIDO
+========================================= */
+
+.content-card,
+.form-panel,
+.result-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: var(--shadow);
+}
+
+.content-card h4,
+.form-panel h4,
+.result-panel h4 {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+/* =========================================
+   FORMULARIOS
+========================================= */
+
+.form-label {
+    color: #35445a;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 8px;
+}
+
+.form-control,
+.form-select {
+    min-height: 43px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    padding: 10px 13px;
+    color: var(--text);
+    font-size: 13px;
+    background-color: #fff;
+    transition: all 0.2s ease;
+}
+
+textarea.form-control {
+    min-height: 90px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(40, 120, 232, 0.10);
+}
+
+.form-control::placeholder {
+    color: #a8b2c0;
+}
+
+/* =========================================
+   BOTONES
+========================================= */
+
+.btn {
+    border-radius: 9px;
+    padding: 9px 17px;
+    font-size: 13px;
+    font-weight: 650;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+.btn-primary:hover {
+    background: #1764ca;
+    border-color: #1764ca;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: #16a579;
+    border-color: #16a579;
+}
+
+.btn-warning {
+    color: #573b00;
+}
+
+.btn-danger {
+    background: #e34f5f;
+    border-color: #e34f5f;
+}
+
+.btn-outline-secondary {
+    border-color: #d8e0eb;
+    color: #58677b;
+}
+
+.btn-outline-secondary:hover {
+    background: #edf2f8;
+    color: var(--navy);
+}
+
+/* =========================================
+   TABLAS
+========================================= */
+
+.table-responsive {
+    border-radius: 10px;
+}
+
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.table thead th {
+    background: #f4f7fb;
+    color: #52637a;
+    font-size: 12px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 15px 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.table tbody td {
+    color: #46556a;
+    padding: 14px 13px;
+    border-color: #edf1f6;
+}
+
+.table tbody tr:hover {
+    background: #f8faff;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table .btn {
+    padding: 6px 10px;
+    margin: 2px;
+    font-size: 12px;
+}
+
+/* =========================================
+   SEGUIMIENTO Y REPORTES
+========================================= */
+
+.result-panel {
+    min-height: 100px;
+}
+
+.result-panel:empty {
+    display: none;
+}
+
+#resultadoSeguimiento,
+#resultadoReportes,
+#datosSeguimiento {
+    color: #46556a;
+    line-height: 1.7;
+}
+
+#resultadoSeguimiento .table,
+#resultadoReportes .table {
+    margin-top: 15px;
+}
+
+/* =========================================
+   PIE DE PAGINA
+========================================= */
+
+.dashboard-footer {
+    padding: 25px 0 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE - TABLETS
+========================================= */
+
+@media (max-width: 992px) {
+
+    .sidebar {
+        width: 215px;
+        min-width: 215px;
+    }
+
+    .main-content {
+        width: calc(100% - 215px);
+        margin-left: 215px;
+        padding: 25px 20px;
+    }
+
+}
+
+/* =========================================
+   RESPONSIVE - CELULARES
+========================================= */
+
+@media (max-width: 650px) {
+
+    .app-layout {
+        display: block;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        min-width: 100%;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .sidebar-brand {
+        padding: 5px 8px 15px;
+        margin-bottom: 12px;
+    }
+
+    .sidebar-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+    }
+
+    .sidebar-menu button {
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+
+    .sidebar-menu button i {
+        margin-right: 5px;
+    }
+
+    .sidebar button#btnCerrarSesion {
+        margin-top: 15px;
+    }
+
+    .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px 14px;
+    }
+
+    .top-header h1 {
+        font-size: 20px;
+    }
+
+    .welcome-banner {
+        padding: 23px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 22px;
+    }
+
+    .content-card,
+    .form-panel,
+    .result-panel {
+        padding: 17px;
+    }
+
+    .section-top h2 {
+        font-size: 20px;
+    }
+
+}
+
+/* =========================================
+   PANTALLA DE INICIO DE SESION
+========================================= */
+
+.login-page {
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #101f35, #193b63 55%, #2878e8);
+    overflow-x: hidden;
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Decoracion del fondo */
+
+.login-decoration {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.decoration-one {
+    width: 420px;
+    height: 420px;
+    border: 1px solid rgba(255,255,255,0.10);
+    top: -160px;
+    right: -100px;
+}
+
+.decoration-two {
+    width: 550px;
+    height: 550px;
+    border: 1px solid rgba(255,255,255,0.08);
+    bottom: -280px;
+    left: -180px;
+}
+
+/* Tarjeta de acceso */
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    padding: 38px 36px 27px;
+    border-radius: 20px;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 25px 65px rgba(0,0,0,0.25);
+    animation: loginAppear 0.6s ease;
+}
+
+@keyframes loginAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Marca y logotipo */
+
+.login-brand {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.login-logo {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, #2878e8, #18b6c9);
+    border-radius: 18px;
+    color: white;
+    font-size: 30px;
+    box-shadow: 0 8px 20px rgba(40,120,232,0.25);
+}
+
+.login-brand h1 {
+    color: #14243a;
+    font-size: 27px;
+    font-weight: 850;
+    margin: 0;
+    letter-spacing: -0.7px;
+}
+
+.login-brand h1 span {
+    color: #2878e8;
+}
+
+.login-brand p {
+    color: #8793a5;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Titulo */
+
+.login-heading {
+    margin-bottom: 25px;
+}
+
+.login-heading h2 {
+    color: #14243a;
+    font-size: 22px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.login-heading p {
+    color: #8793a5;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Campos */
+
+.login-field {
+    margin-bottom: 19px;
+}
+
+.login-field label {
+    display: block;
+    color: #35445a;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.login-input {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 14px;
+    background: #f5f8fc;
+    border: 1px solid #e1e8f1;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+}
+
+.login-input:focus-within {
+    background: white;
+    border-color: #2878e8;
+    box-shadow: 0 0 0 3px rgba(40,120,232,0.10);
+}
+
+.login-input i {
+    color: #8797ac;
+    font-size: 17px;
+}
+
+.login-input input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #243247;
+    font-size: 13px;
+}
+
+.login-input input::placeholder {
+    color: #a8b2c0;
+}
+
+/* Mensajes */
+
+.login-message {
+    font-size: 13px;
+    color: #dc3545;
+}
+
+/* Boton de ingreso */
+
+.login-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #2878e8, #1764ca);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 10px;
+    box-shadow: 0 7px 16px rgba(40,120,232,0.20);
+    transition: all 0.25s ease;
+}
+
+.login-button:hover {
+    background: linear-gradient(100deg, #1764ca, #1254aa);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(40,120,232,0.28);
+}
+
+.login-button i {
+    font-size: 17px;
+}
+
+/* Pie de tarjeta */
+
+.login-footer {
+    text-align: center;
+    border-top: 1px solid #edf0f5;
+    padding-top: 20px;
+    margin-top: 25px;
+    color: #8996a8;
+    font-size: 12px;
+}
+
+.login-footer i {
+    color: #18a77b;
+    margin-right: 5px;
+    font-size: 15px;
+}
+
+/* Texto inferior */
+
+.login-bottom {
+    position: relative;
+    z-index: 2;
+    color: rgba(255,255,255,0.65);
+    font-size: 12px;
+    text-align: center;
+    margin-top: 25px;
+}
+
+/* Adaptacion a celulares */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 30px 23px 24px;
+        border-radius: 16px;
+    }
+
+    .login-brand h1 {
+        font-size: 24px;
+    }
+
+    .login-heading h2 {
+        font-size: 20px;
+    }
+
+    .login-bottom {
+        font-size: 11px;
+    }
+
+}
+
+/* =========================================
+   NUEVA PALETA - CARGOEXPRESS
+========================================= */
+
+/* Fondo general */
+body {
+    background: #F2EDE1;
+    color: #2F3E51;
+}
+
+/* Barra lateral */
+.sidebar {
+    background: #2F3E51;
+}
+
+.sidebar-menu button:hover {
+    background: #1F3B34;
+    color: #F2EDE1;
+}
+
+.sidebar-menu button.active {
+    background: #1F3B34;
+    color: #F2EDE1;
+    box-shadow: 0 5px 15px rgba(31, 59, 52, 0.25);
+}
+
+/* Panel principal */
+.main-content {
+    background: #F2EDE1;
+}
+
+.top-header h1,
+.section-top h2 {
+    color: #2F3E51;
+}
+
+/* Bienvenida */
+.welcome-banner {
+    background: linear-gradient(120deg, #2F3E51, #1F3B34);
+    box-shadow: 0 10px 25px rgba(31, 59, 52, 0.12);
+}
+
+/* Tarjetas */
+.dashboard-card,
+.content-card,
+.form-panel,
+.result-panel {
+    background: #FAF8F2;
+    border-color: #E5DFD2;
+}
+
+.dashboard-card:hover {
+    border-color: #A3B18A;
+    box-shadow: 0 12px 28px rgba(47, 62, 81, 0.10);
+}
+
+.dashboard-card i {
+    background: #E8EBDD;
+    color: #1F3B34;
+}
+
+/* Títulos y detalles */
+.section-eyebrow {
+    color: #C86A4A;
+}
+
+/* Formularios */
+.form-control:focus,
+.form-select:focus {
+    border-color: #A3B18A;
+    box-shadow: 0 0 0 3px rgba(163, 177, 138, 0.20);
+}
+
+/* Botones principales */
+.btn-primary {
+    background: #1F3B34;
+    border-color: #1F3B34;
+    color: #FAF8F2;
+}
+
+.btn-primary:hover {
+    background: #2F3E51;
+    border-color: #2F3E51;
+}
+
+/* Botones de acción */
+.btn-success {
+    background: #A3B18A;
+    border-color: #A3B18A;
+    color: #1F3B34;
+}
+
+.btn-success:hover {
+    background: #8D9D73;
+    border-color: #8D9D73;
+    color: #1F3B34;
+}
+
+.btn-danger {
+    background: #C86A4A;
+    border-color: #C86A4A;
+}
+
+/* Tablas */
+.table thead th {
+    background: #E8EBDD;
+    color: #2F3E51;
+}
+
+.table tbody tr:hover {
+    background: #F2EDE1;
+}
+
+/* =========================================
+   INICIO DE SESION
+========================================= */
+
+.login-page {
+    background: linear-gradient(135deg, #2F3E51, #1F3B34);
+}
+
+.login-card {
+    background: #FAF8F2;
+}
+
+.login-logo {
+    background: linear-gradient(135deg, #1F3B34, #A3B18A);
+    box-shadow: 0 8px 20px rgba(31, 59, 52, 0.20);
+}
+
+.login-brand h1 {
+    color: #2F3E51;
+}
+
+.login-brand h1 span {
+    color: #C86A4A;
+}
+
+.login-heading h2 {
+    color: #2F3E51;
+}
+
+.login-input {
+    background: #F2EDE1;
+    border-color: #E5DFD2;
+}
+
+.login-input:focus-within {
+    background: #FAF8F2;
+    border-color: #A3B18A;
+    box-shadow: 0 0 0 3px rgba(163, 177, 138, 0.20);
+}
+
+.login-button {
+    background: #1F3B34;
+    box-shadow: 0 7px 16px rgba(31, 59, 52, 0.18);
+}
+
+.login-button:hover {
+    background: #2F3E51;
+    box-shadow: 0 10px 20px rgba(47, 62, 81, 0.22);
+}
+
+.login-footer i {
+    color: #1F3B34;
+}
+
+
+/* DESPLAZAMIENTO INDEPENDIENTE DEL MENU */
+
+.sidebar {
+    height: 100vh;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Mantener visible el boton de cerrar sesion al bajar */
+.sidebar button#btnCerrarSesion {
+    flex-shrink: 0;
+    margin-top: 20px;
+}
+
+/* Personalizar la barra de desplazamiento */
+.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: #2F3E51;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #A3B18A;
+    border-radius: 10px;
+}
