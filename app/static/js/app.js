@@ -1,3 +1,168 @@
+// UTILIDADES DE INTERFAZ
+
+function escapeHtml(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function renderTableMessage(tabla, columnas, texto, clase = 'empty-state') {
+    if (!tabla) return;
+
+    const fila = document.createElement('tr');
+    const celda = document.createElement('td');
+
+    celda.colSpan = columnas;
+    celda.className = clase;
+    celda.textContent = texto;
+
+    fila.appendChild(celda);
+    tabla.replaceChildren(fila);
+}
+
+function renderTableLoading(tabla, columnas, texto = 'Cargando información...') {
+    renderTableMessage(tabla, columnas, texto, 'loading-state');
+}
+
+function notificar(mensaje, tipo = '') {
+    const texto = String(mensaje || 'Operación completada.');
+    let contenedor = document.getElementById('toasts');
+
+    if (!contenedor) {
+        contenedor = document.createElement('div');
+        contenedor.id = 'toasts';
+        contenedor.className = 'toasts';
+        contenedor.setAttribute('aria-live', 'polite');
+        contenedor.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(contenedor);
+    }
+
+    const tipoEfectivo = tipo || (
+        /no se pudo|no pudieron|no se encontr|no se encontró|error|incorrect/i.test(texto)
+            ? 'error'
+            : /correctamente|registrado|actualizado|eliminado|guardado|exitoso/i.test(texto)
+                ? 'success'
+                : 'info'
+    );
+
+    const toast = document.createElement('div');
+    toast.className = `toast-professional toast-${tipoEfectivo}`;
+    toast.setAttribute('role', tipoEfectivo === 'error' ? 'alert' : 'status');
+
+    const icono = document.createElement('i');
+    icono.className = tipoEfectivo === 'error'
+        ? 'bi bi-exclamation-circle'
+        : tipoEfectivo === 'success'
+            ? 'bi bi-check-circle'
+            : 'bi bi-info-circle';
+    icono.setAttribute('aria-hidden', 'true');
+
+    const contenido = document.createElement('div');
+    const titulo = document.createElement('strong');
+    titulo.textContent = tipoEfectivo === 'error'
+        ? 'No se pudo completar'
+        : tipoEfectivo === 'success'
+            ? 'Operación correcta'
+            : 'Información';
+
+    const detalle = document.createElement('p');
+    detalle.textContent = texto;
+
+    contenido.append(titulo, detalle);
+
+    const cerrar = document.createElement('button');
+    cerrar.type = 'button';
+    cerrar.className = 'toast-close';
+    cerrar.setAttribute('aria-label', 'Cerrar notificación');
+    cerrar.textContent = '×';
+    cerrar.addEventListener('click', () => toast.remove());
+
+    toast.append(icono, contenido, cerrar);
+    contenedor.appendChild(toast);
+
+    window.setTimeout(() => toast.remove(), 5000);
+}
+
+function renderLoginMessage(tipo, texto) {
+    const mensaje = document.getElementById('mensajeLogin');
+    if (!mensaje) return;
+
+    const alerta = document.createElement('div');
+    alerta.className = `alert alert-${tipo}`;
+    alerta.setAttribute('role', 'alert');
+    alerta.textContent = texto;
+
+    mensaje.replaceChildren(alerta);
+}
+
+function formatearFecha(valor) {
+    if (!valor) return 'Sin fecha';
+
+    const fecha = new Date(String(valor).replace(' ', 'T'));
+    if (Number.isNaN(fecha.getTime())) return String(valor);
+
+    return new Intl.DateTimeFormat('es', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+    }).format(fecha);
+}
+
+function etiquetaEstado(estado) {
+    const estados = {
+        registrado: 'Registrado',
+        recogido: 'Recogido',
+        en_transito: 'En tránsito',
+        entregado: 'Entregado',
+        activo: 'Activo',
+        inactivo: 'Inactivo'
+    };
+
+    return estados[estado] || (estado ? String(estado) : 'Sin estado');
+}
+
+function cancelarFormulario(idPanel, idFormulario) {
+    const panel = document.getElementById(idPanel);
+    const formulario = document.getElementById(idFormulario);
+
+    if (formulario) {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        delete formulario.dataset.codigoSeguimiento;
+    }
+
+    if (idFormulario === 'formCliente') limpiarErrorCi();
+
+    if (idFormulario === 'formEnvio') {
+        const estadoEnvio = document.getElementById('estadoEnvio');
+        if (estadoEnvio) estadoEnvio.disabled = false;
+    }
+
+    if (panel) panel.style.display = 'none';
+}
+
+function formatoNumero(valor) {
+    const numero = Number(valor);
+    return Number.isFinite(numero) ? numero.toLocaleString('es', { maximumFractionDigits: 2 }) : '0';
+}
+
+
+document.addEventListener('keydown', event => {
+    const objetivo = event.target;
+
+    if (
+        objetivo instanceof Element &&
+        objetivo.classList.contains('dashboard-card') &&
+        (event.key === 'Enter' || event.key === ' ')
+    ) {
+        event.preventDefault();
+        objetivo.click();
+    }
+});
+
+
 // INICIO DE SESION
 
 const formularioLogin = document.getElementById('formLogin');
@@ -8,9 +173,15 @@ if (formularioLogin) {
 
         event.preventDefault();
 
-        const usuario = document.getElementById('usuario').value;
+        if (formularioLogin.dataset.sending === 'true') return;
+        formularioLogin.dataset.sending = 'true';
+
+        const botonIngresar = formularioLogin.querySelector('button[type="submit"]');
+        if (botonIngresar) botonIngresar.disabled = true;
+        formularioLogin.setAttribute('aria-busy', 'true');
+
+        const usuario = document.getElementById('usuario').value.trim();
         const password = document.getElementById('password').value;
-        const mensaje = document.getElementById('mensajeLogin');
 
         try {
 
@@ -33,33 +204,28 @@ if (formularioLogin) {
 
                 localStorage.setItem('token', datos.token);
 
-                mensaje.innerHTML = `
-                    <div class="alert alert-success">
-                        Inicio de sesión exitoso.
-                    </div>
-                `;
+                renderLoginMessage('success', 'Inicio de sesión exitoso.');
 
                 // Ir al panel principal
                 window.location.href = '/dashboard';
 
             } else {
 
-                mensaje.innerHTML = `
-                    <div class="alert alert-danger">
-                        ${datos.mensaje || datos.msg}
-                    </div>
-                `;
+                renderLoginMessage(
+                    'danger',
+                    datos.mensaje || datos.msg || 'Usuario o contraseña incorrectos.'
+                );
             }
 
         } catch (error) {
 
-            mensaje.innerHTML = `
-                <div class="alert alert-danger">
-                    No se pudo conectar con el servidor.
-                </div>
-            `;
+            renderLoginMessage('danger', 'No se pudo conectar con el servidor.');
 
             console.error('Error:', error);
+        } finally {
+            delete formularioLogin.dataset.sending;
+            formularioLogin.removeAttribute('aria-busy');
+            if (botonIngresar) botonIngresar.disabled = false;
         }
 
     });
@@ -121,6 +287,7 @@ function mostrarSeccion(seccion) {
 
         if (menu) {
             menu.classList.remove('active');
+            menu.removeAttribute('aria-current');
         }
     });
 
@@ -136,6 +303,7 @@ function mostrarSeccion(seccion) {
 
     if (menuActivo) {
         menuActivo.classList.add('active');
+        menuActivo.setAttribute('aria-current', 'page');
     }
 
     if (seccion === 'clientes') cargarClientes();
@@ -157,14 +325,56 @@ function volverPanel() {
 
 // MOSTRAR FORMULARIO DE CLIENTES
 
+function normalizarCi(valor) {
+    return String(valor ?? '').replace(/\s/g, '').toUpperCase();
+}
+
+function mostrarErrorCi(mensaje) {
+    const campoCi = document.getElementById('ciCliente');
+    const errorCi = document.getElementById('ciClienteError');
+
+    if (campoCi) {
+        campoCi.setAttribute('aria-invalid', 'true');
+        campoCi.focus();
+    }
+
+    if (errorCi) {
+        errorCi.textContent = mensaje;
+        errorCi.hidden = false;
+    }
+}
+
+function limpiarErrorCi() {
+    const campoCi = document.getElementById('ciCliente');
+    const errorCi = document.getElementById('ciClienteError');
+
+    if (campoCi) campoCi.removeAttribute('aria-invalid');
+
+    if (errorCi) {
+        errorCi.textContent = '';
+        errorCi.hidden = true;
+    }
+}
+
 function mostrarFormularioCliente() {
 
-    const formulario = document.getElementById('formularioCliente');
+    const panel = document.getElementById('formularioCliente');
+    const form = document.getElementById('formCliente');
 
-    if (formulario.style.display === 'none') {
-        formulario.style.display = 'block';
+    limpiarErrorCi();
+
+    if (panel.style.display === 'none') {
+        form.reset();
+        delete form.dataset.idEditar;
+        panel.style.display = 'block';
+    } else if (form.dataset.idEditar) {
+        form.reset();
+        delete form.dataset.idEditar;
+        panel.style.display = 'block';
     } else {
-        formulario.style.display = 'none';
+        form.reset();
+        delete form.dataset.idEditar;
+        panel.style.display = 'none';
     }
 
 }
@@ -172,60 +382,186 @@ function mostrarFormularioCliente() {
 
 // CONSULTAR Y MOSTRAR CLIENTES
 
+let filtroCI = '';
+let consultaClientes = 0;
+const busquedaCI = document.getElementById('formBuscarCI');
+
+function abrirRegistroConCi(ci) {
+    const panel = document.getElementById('formularioCliente');
+    const formulario = document.getElementById('formCliente');
+    const campoCi = document.getElementById('ciCliente');
+
+    if (!panel || !formulario || !campoCi) return;
+
+    // Asegurar que sea registro nuevo, no edición de un cliente anterior.
+    formulario.reset();
+    delete formulario.dataset.idEditar;
+    delete formulario.dataset.codigoSeguimiento;
+
+    limpiarErrorCi();
+
+    panel.style.display = 'block';
+    campoCi.value = ci;
+
+    // CI ya fue encontrado; pedir completar el resto de los datos.
+    document.getElementById('nombresCliente').focus();
+
+    if (panel.scrollIntoView) {
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    notificar(
+        'No se encontró ningún cliente con ese CI. Complete los datos para registrar.',
+        'info'
+    );
+}
+
+async function buscarOProcederARegistrarPorCi() {
+    const campoBusqueda = document.getElementById('buscarCI');
+    const tabla = document.getElementById('tablaClientes');
+    const token = localStorage.getItem('token');
+    const ci = normalizarCi(campoBusqueda.value);
+
+    campoBusqueda.value = ci;
+
+    if (!ci) {
+        filtroCI = '';
+        await cargarClientes();
+        return;
+    }
+
+    if (ci.length > 20) {
+        filtroCI = ci;
+        renderTableMessage(tabla, 8, 'El CI debe tener hasta 20 caracteres.', 'empty-state text-danger');
+        return;
+    }
+
+    renderTableLoading(tabla, 8, 'Buscando CI...');
+
+    try {
+        // Primero consultar si existe; incluir activos e inactivos.
+        const parametros = new URLSearchParams({
+            todos: 'true',
+            ci: ci
+        });
+
+        const respuestaBusqueda = await fetch('/clientes?' + parametros, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!respuestaBusqueda.ok) {
+            throw new Error('No se pudo verificar si el CI ya existe.');
+        }
+
+        const clientesConCi = await respuestaBusqueda.json();
+
+        if (clientesConCi.length === 0) {
+            // No existe → proceder al registro, con CI precargado.
+            filtroCI = ci;
+            renderTableMessage(tabla, 8, 'No se encontró ningún cliente con ese CI. Se abrió el registro.');
+            abrirRegistroConCi(ci);
+            return;
+        }
+
+        // Sí existe → mostrar el registro encontrado; no registrar otro.
+        filtroCI = ci;
+        await cargarClientes();
+    } catch (error) {
+        console.error('Error al buscar por CI:', error);
+        renderTableMessage(
+            tabla,
+            8,
+            'No se pudo verificar el CI. Revisa la conexión e inténtalo de nuevo.',
+            'empty-state text-danger'
+        );
+        notificar(error.message || 'Error al conectar con el servidor.', 'error');
+    }
+}
+
+busquedaCI?.addEventListener('submit', async event => {
+    event.preventDefault();
+    await buscarOProcederARegistrarPorCi();
+});
+busquedaCI?.addEventListener('reset', () => {
+    filtroCI = '';
+    cargarClientes();
+});
+
 async function cargarClientes() {
+    const consulta = ++consultaClientes;
 
     const tabla = document.getElementById('tablaClientes');
+    if (!tabla) return;
 
     const token = localStorage.getItem('token');
 
+    renderTableLoading(tabla, 8, 'Cargando clientes...');
+
     try {
 
-        const respuesta = await fetch('/clientes');
+        const parametros = new URLSearchParams({ incluir_ci: '1' });
+        if (filtroCI) parametros.set('ci', filtroCI);
+        const respuesta = await fetch('/clientes?' + parametros, {
+            headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!respuesta.ok) throw new Error('No se pudo consultar la lista.');
 
         const clientes = await respuesta.json();
 
-        tabla.innerHTML = '';
+        if (consulta !== consultaClientes) return;
 
-        clientes.forEach((cliente, indice) => {
+        if (!clientes.length) {
+            renderTableMessage(
+                tabla,
+                8,
+                filtroCI
+                    ? 'No se encontraron clientes con ese CI.'
+                    : 'No hay clientes registrados.'
+            );
+            return;
+        }
 
-            tabla.innerHTML += `
-                <tr>
-                    <td>${indice + 1}</td>
-                    <td>${cliente.nombres}</td>
-                    <td>${cliente.apellidos}</td>
-                    <td>${cliente.telefono}</td>
-                    <td>${cliente.correo || 'Sin correo'}</td>
-                    <td>${cliente.direccion}</td>
-                    <td>
-                        <button
-                            class="btn btn-warning btn-sm"
-                            onclick="editarCliente(${cliente.id_cliente})">
-                            Editar
-                        </button>
-
-                        <button
-                            class="btn btn-danger btn-sm"
-                            onclick="eliminarCliente(${cliente.id_cliente})">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-            `;
-
-        });
-
-    } catch (error) {
-
-        console.error('Error al cargar clientes:', error);
-
-        tabla.innerHTML = `
+        tabla.innerHTML = clientes.map((cliente, indice) => `
             <tr>
-                <td colspan="7" class="text-center text-danger">
-                    No se pudieron cargar los clientes.
+                <td>${indice + 1}</td>
+                <td>${escapeHtml(cliente.nombres)}</td>
+                <td>${escapeHtml(cliente.apellidos)}</td>
+                <td>${escapeHtml(cliente.ci || 'Pendiente')}</td>
+                <td>${escapeHtml(cliente.telefono)}</td>
+                <td>${escapeHtml(cliente.correo || 'Sin correo')}</td>
+                <td>${escapeHtml(cliente.direccion)}</td>
+                <td class="table-actions">
+                    <button
+                        type="button"
+                        class="btn btn-warning btn-sm"
+                        aria-label="Editar cliente ${escapeHtml(cliente.nombres)} ${escapeHtml(cliente.apellidos)}"
+                        onclick="editarCliente(${Number(cliente.id_cliente)})">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        aria-label="Eliminar cliente ${escapeHtml(cliente.nombres)} ${escapeHtml(cliente.apellidos)}"
+                        onclick="eliminarCliente(${Number(cliente.id_cliente)})">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
                 </td>
             </tr>
-        `;
+        `).join('');
 
+    } catch (error) {
+        if (consulta !== consultaClientes) return;
+        console.error('Error al cargar clientes:', error);
+
+        renderTableMessage(
+            tabla,
+            8,
+            'No se pudieron cargar los clientes. Revisa la conexión e inténtalo de nuevo.',
+            'empty-state text-danger'
+        );
     }
 
 }
@@ -238,15 +574,37 @@ const formularioCliente = document.getElementById('formCliente');
 
 if (formularioCliente) {
 
+    const campoCi = document.getElementById('ciCliente');
+
+    if (campoCi) {
+        campoCi.addEventListener('input', limpiarErrorCi);
+        campoCi.addEventListener('blur', function() {
+            campoCi.value = normalizarCi(campoCi.value);
+        });
+    }
+
     formularioCliente.addEventListener('submit', async function(event) {
 
         event.preventDefault();
 
-        const token = localStorage.getItem('token');
+        if (formularioCliente.dataset.sending === 'true') return;
+        formularioCliente.dataset.sending = 'true';
 
+        const botonGuardar = formularioCliente.querySelector('button[type="submit"]');
+        if (botonGuardar) botonGuardar.disabled = true;
+        formularioCliente.setAttribute('aria-busy', 'true');
+        limpiarErrorCi();
+
+        const token = localStorage.getItem('token');
         const idEditar = formularioCliente.dataset.idEditar;
+        const campoCi = document.getElementById('ciCliente');
+        const ciNormalizado = normalizarCi(campoCi.value);
+
+        // Reutilizar el valor normalizado en la consulta, verificación y registro.
+        campoCi.value = ciNormalizado;
 
         const nuevoCliente = {
+            ci: ciNormalizado,
             nombres: document.getElementById('nombresCliente').value,
             apellidos: document.getElementById('apellidosCliente').value,
             telefono: document.getElementById('telefonoCliente').value,
@@ -256,6 +614,52 @@ if (formularioCliente) {
 
         try {
 
+            if (!ciNormalizado) {
+                mostrarErrorCi('Ingrese un CI.');
+                return;
+            }
+
+            if (ciNormalizado.length > 20) {
+                mostrarErrorCi('El CI debe tener hasta 20 caracteres.');
+                return;
+            }
+
+            // Consulta previa: incluir activos e inactivos; excluir el propio registro al editar.
+            const parametrosBusqueda = new URLSearchParams({
+                todos: 'true',
+                ci: ciNormalizado
+            });
+
+            const respuestaBusqueda = await fetch('/clientes?' + parametrosBusqueda, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!respuestaBusqueda.ok) {
+                throw new Error('No se pudo verificar si el CI ya existe.');
+            }
+
+            const clientesConCi = await respuestaBusqueda.json();
+
+            const duplicado = clientesConCi.find(cliente =>
+                String(cliente.id_cliente) !== String(idEditar || '')
+            );
+
+            if (duplicado) {
+                const nombre = `${duplicado.nombres || ''} ${duplicado.apellidos || ''}`.trim();
+                const detalleNombre = nombre ? ` (${nombre})` : '';
+                const detalleEstado = duplicado.estado
+                    ? `; estado: ${etiquetaEstado(duplicado.estado)}`
+                    : '';
+                const mensaje =
+                    `Ya existe un cliente con ese CI${detalleNombre}${detalleEstado}. No se registró.`;
+
+                mostrarErrorCi(mensaje);
+                return;
+            }
+
+            // No hay duplicado en la consulta previa; intentar registrar/actualizar.
             const respuesta = await fetch(
                 idEditar ? `/clientes/${idEditar}` : '/clientes',
                 {
@@ -270,23 +674,39 @@ if (formularioCliente) {
                 }
             );
 
-            const datos = await respuesta.json();
+            let datos = {};
+            try {
+                datos = await respuesta.json();
+            } catch (_) {
+                datos = {};
+            }
 
             if (respuesta.ok) {
 
-                alert(datos.mensaje || 'Operación realizada correctamente.');
+                notificar(datos.mensaje || 'Operación realizada correctamente.');
 
                 formularioCliente.reset();
+                limpiarErrorCi();
 
                 delete formularioCliente.dataset.idEditar;
 
                 document.getElementById('formularioCliente').style.display = 'none';
 
-                cargarClientes();
+                await cargarClientes();
 
             } else {
 
-                alert(datos.mensaje || datos.msg || 'No se pudo realizar la operación.');
+                const mensaje =
+                    datos.mensaje ||
+                    datos.msg ||
+                    'No se pudo realizar la operación.';
+
+                notificar(mensaje, 'error');
+
+                // La restricción UNIQUE/backend es la protección final ante condiciones de carrera.
+                if (respuesta.status === 409) {
+                    mostrarErrorCi(mensaje);
+                }
 
             }
 
@@ -294,8 +714,12 @@ if (formularioCliente) {
 
             console.error('Error:', error);
 
-            alert('Error al conectar con el servidor.');
+            notificar(error.message || 'Error al conectar con el servidor.', 'error');
 
+        } finally {
+            delete formularioCliente.dataset.sending;
+            formularioCliente.removeAttribute('aria-busy');
+            if (botonGuardar) botonGuardar.disabled = false;
         }
 
     });
@@ -308,10 +732,14 @@ if (formularioCliente) {
 
 async function editarCliente(id) {
 
+    limpiarErrorCi();
+
     try {
 
         // Consultar los clientes
-        const respuesta = await fetch('/clientes');
+        const respuesta = await fetch('/clientes?incluir_ci=1', {
+            headers: { Authorization: 'Bearer ' + localStorage.getItem('token') }
+        });
 
         const clientes = await respuesta.json();
 
@@ -319,7 +747,7 @@ async function editarCliente(id) {
         const cliente = clientes.find(c => c.id_cliente === id);
 
         if (!cliente) {
-            alert('No se encontró el cliente.');
+            notificar('No se encontró el cliente.');
             return;
         }
 
@@ -327,6 +755,7 @@ async function editarCliente(id) {
         document.getElementById('formularioCliente').style.display = 'block';
 
         // Colocar los datos en los campos
+        document.getElementById('ciCliente').value = cliente.ci || '';
         document.getElementById('nombresCliente').value = cliente.nombres;
         document.getElementById('apellidosCliente').value = cliente.apellidos;
         document.getElementById('telefonoCliente').value = cliente.telefono;
@@ -339,7 +768,7 @@ async function editarCliente(id) {
     } catch (error) {
 
         console.error('Error:', error);
-        alert('No se pudo cargar el cliente.');
+        notificar('No se pudo cargar el cliente.');
 
     }
 
@@ -367,61 +796,74 @@ async function eliminarCliente(id) {
         const datos = await respuesta.json();
 
         if (respuesta.ok) {
-            alert(datos.mensaje || 'Cliente eliminado correctamente.');
+            notificar(datos.mensaje || 'Cliente eliminado correctamente.');
             cargarClientes();
         } else {
-            alert(datos.mensaje || datos.msg || 'No se pudo eliminar el cliente.');
+            notificar(datos.mensaje || datos.msg || 'No se pudo eliminar el cliente.');
         }
 
     } catch (error) {
         console.error('Error:', error);
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
     }
 }
 
 // MOSTRAR REPARTIDORES
 async function cargarRepartidores() {
 
+    const tabla = document.getElementById('tablaRepartidores');
+    if (!tabla) return;
+
+    renderTableLoading(tabla, 6, 'Cargando repartidores...');
+
     try {
 
         const respuesta = await fetch('/repartidores');
+        if (!respuesta.ok) throw new Error('No se pudo consultar repartidores.');
+
         const repartidores = await respuesta.json();
 
-        const tabla = document.getElementById('tablaRepartidores');
+        if (!repartidores.length) {
+            renderTableMessage(tabla, 6, 'No hay repartidores registrados.');
+            return;
+        }
 
-        tabla.innerHTML = '';
+        tabla.innerHTML = repartidores.map((repartidor, indice) => `
+            <tr>
+                <td>${indice + 1}</td>
+                <td>${escapeHtml(repartidor.nombres)}</td>
+                <td>${escapeHtml(repartidor.apellidos)}</td>
+                <td>${escapeHtml(repartidor.telefono)}</td>
+                <td><span class="status-badge status-${escapeHtml(repartidor.estado)}">${escapeHtml(etiquetaEstado(repartidor.estado))}</span></td>
+                <td class="table-actions">
+                    <button
+                        type="button"
+                        class="btn btn-warning btn-sm"
+                        aria-label="Editar repartidor ${escapeHtml(repartidor.nombres)} ${escapeHtml(repartidor.apellidos)}"
+                        onclick="editarRepartidor(${Number(repartidor.id_repartidor)})">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                    </button>
 
-        repartidores.forEach((repartidor, indice) => {
-
-            tabla.innerHTML += `
-                <tr>
-                    <td>${indice + 1}</td>
-                    <td>${repartidor.nombres}</td>
-                    <td>${repartidor.apellidos}</td>
-                    <td>${repartidor.telefono}</td>
-                    <td>${repartidor.estado}</td>
-                    <td>
-                        <button
-                            class="btn btn-warning btn-sm"
-                            onclick="editarRepartidor(${repartidor.id_repartidor})">
-                            Editar
-                        </button>
-
-                        <button
-                            class="btn btn-danger btn-sm"
-                            onclick="eliminarRepartidor(${repartidor.id_repartidor})">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-            `;
-
-        });
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        aria-label="Eliminar repartidor ${escapeHtml(repartidor.nombres)} ${escapeHtml(repartidor.apellidos)}"
+                        onclick="eliminarRepartidor(${Number(repartidor.id_repartidor)})">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                </td>
+            </tr>
+        `).join('');
 
     } catch (error) {
 
         console.error('Error:', error);
-        alert('No se pudieron cargar los repartidores.');
+        renderTableMessage(
+            tabla,
+            6,
+            'No se pudieron cargar los repartidores.',
+            'empty-state text-danger'
+        );
 
     }
 }
@@ -429,12 +871,21 @@ async function cargarRepartidores() {
 // MOSTRAR U OCULTAR FORMULARIO DE REPARTIDOR
 function mostrarFormularioRepartidor() {
 
-    const formulario = document.getElementById('formularioRepartidor');
+    const panel = document.getElementById('formularioRepartidor');
+    const formulario = document.getElementById('formRepartidor');
 
-    if (formulario.style.display === 'none') {
-        formulario.style.display = 'block';
+    if (panel.style.display === 'none') {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'block';
+    } else if (formulario.dataset.idEditar) {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'block';
     } else {
-        formulario.style.display = 'none';
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'none';
     }
 }
 
@@ -447,6 +898,13 @@ if (formularioRepartidor) {
     formularioRepartidor.addEventListener('submit', async function(event) {
 
         event.preventDefault();
+
+        if (formularioRepartidor.dataset.sending === 'true') return;
+        formularioRepartidor.dataset.sending = 'true';
+
+        const botonGuardar = formularioRepartidor.querySelector('button[type="submit"]');
+        if (botonGuardar) botonGuardar.disabled = true;
+        formularioRepartidor.setAttribute('aria-busy', 'true');
 
         const token = localStorage.getItem('token');
 
@@ -477,7 +935,7 @@ if (formularioRepartidor) {
 
             if (respuesta.ok) {
 
-                alert(datos.mensaje || 'Operación realizada correctamente.');
+                notificar(datos.mensaje || 'Operación realizada correctamente.');
 
                 formularioRepartidor.reset();
 
@@ -489,15 +947,19 @@ if (formularioRepartidor) {
 
             } else {
 
-                alert(datos.mensaje || datos.msg || 'No se pudo realizar la operación.');
+                notificar(datos.mensaje || datos.msg || 'No se pudo realizar la operación.');
 
             }
 
         } catch (error) {
 
             console.error('Error:', error);
-            alert('Error al conectar con el servidor.');
+            notificar('Error al conectar con el servidor.');
 
+        } finally {
+            delete formularioRepartidor.dataset.sending;
+            formularioRepartidor.removeAttribute('aria-busy');
+            if (botonGuardar) botonGuardar.disabled = false;
         }
 
     });
@@ -517,7 +979,7 @@ async function editarRepartidor(id) {
         );
 
         if (!repartidor) {
-            alert('No se encontró el repartidor.');
+            notificar('No se encontró el repartidor.');
             return;
         }
 
@@ -536,7 +998,7 @@ async function editarRepartidor(id) {
     } catch (error) {
 
         console.error('Error:', error);
-        alert('No se pudo cargar el repartidor.');
+        notificar('No se pudo cargar el repartidor.');
 
     }
 }
@@ -565,20 +1027,20 @@ async function eliminarRepartidor(id) {
 
         if (respuesta.ok) {
 
-            alert(datos.mensaje || 'Repartidor eliminado correctamente.');
+            notificar(datos.mensaje || 'Repartidor eliminado correctamente.');
 
             cargarRepartidores();
 
         } else {
 
-            alert(datos.mensaje || datos.msg || 'No se pudo eliminar el repartidor.');
+            notificar(datos.mensaje || datos.msg || 'No se pudo eliminar el repartidor.');
 
         }
 
     } catch (error) {
 
         console.error('Error:', error);
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 }
@@ -586,30 +1048,40 @@ async function eliminarRepartidor(id) {
 // CARGAR CODIGOS PARA EL SEGUIMIENTO
 async function cargarCodigosSeguimiento() {
 
+    const select = document.getElementById('codigoSeguimiento');
+    if (!select) return;
+
+    const inicial = new Option(
+        'Seleccione un envío',
+        ''
+    );
+    select.replaceChildren(inicial);
+
     try {
 
         const respuesta = await fetch('/envios');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar envíos.');
+
         const envios = await respuesta.json();
 
-        const select = document.getElementById('codigoSeguimiento');
+        if (!envios.length) {
+            inicial.textContent = 'No hay envíos disponibles';
+            return;
+        }
 
-        select.innerHTML = '<option value="">Seleccione un envío</option>';
+        const opciones = envios.map(envio => new Option(
+            `${envio.codigo_seguimiento} — ${envio.remitente || 'Remitente'} → ${envio.destinatario || 'Destinatario'}`,
+            envio.codigo_seguimiento
+        ));
 
-        envios.forEach(envio => {
-
-            select.innerHTML += `
-                <option value="${envio.codigo_seguimiento}">
-                    ${envio.codigo_seguimiento}
-                </option>
-            `;
-
-        });
+        select.replaceChildren(inicial, ...opciones);
 
     } catch (error) {
 
         console.error('Error al cargar los códigos:', error);
 
-        alert('No se pudieron cargar los códigos de seguimiento.');
+        inicial.textContent = 'No se pudieron cargar los envíos';
+        notificar('No se pudieron cargar los códigos de seguimiento.', 'error');
 
     }
 
@@ -618,45 +1090,60 @@ async function cargarCodigosSeguimiento() {
 // MOSTRAR ENVIOS
 async function cargarEnvios() {
 
+    const tabla = document.getElementById('tablaEnvios');
+    if (!tabla) return;
+
+    renderTableLoading(tabla, 7, 'Cargando envíos...');
+
     try {
 
         const respuesta = await fetch('/envios');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar envíos.');
+
         const envios = await respuesta.json();
 
-        const tabla = document.getElementById('tablaEnvios');
+        if (!envios.length) {
+            renderTableMessage(tabla, 7, 'No hay envíos registrados.');
+            return;
+        }
 
-        tabla.innerHTML = '';
+        tabla.innerHTML = envios.map((envio, indice) => `
+            <tr>
+                <td>${indice + 1}</td>
+                <td><strong>${escapeHtml(envio.codigo_seguimiento)}</strong></td>
+                <td>${escapeHtml(envio.remitente)}</td>
+                <td>${escapeHtml(envio.destinatario)}</td>
+                <td>${escapeHtml(envio.repartidor || 'Sin asignar')}</td>
+                <td><span class="status-badge status-${escapeHtml(envio.estado_actual)}">${escapeHtml(etiquetaEstado(envio.estado_actual))}</span></td>
+                <td class="table-actions">
+                    <button
+                        type="button"
+                        class="btn btn-warning btn-sm"
+                        aria-label="Editar envío ${escapeHtml(envio.codigo_seguimiento)}"
+                        onclick="editarEnvio(${Number(envio.id_envio)})">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                    </button>
 
-        envios.forEach((envio, indice) => {
-
-            tabla.innerHTML += `
-                <tr>
-                    <td>${indice + 1}</td>
-                    <td>${envio.codigo_seguimiento}</td>
-                    <td>${envio.remitente}</td>
-                    <td>${envio.destinatario}</td>
-                    <td>${envio.repartidor}</td>
-                    <td>${envio.estado_actual}</td>
-                    <td>
-                        <button
-                            class="btn btn-warning btn-sm"
-                            onclick="editarEnvio(${envio.id_envio})">
-                            Editar
-                        </button>
-
-                        <button class="btn btn-danger btn-sm" onclick="eliminarEnvio(${envio.id_envio})">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-            `;
-
-        });
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        aria-label="Eliminar envío ${escapeHtml(envio.codigo_seguimiento)}"
+                        onclick="eliminarEnvio(${Number(envio.id_envio)})">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                </td>
+            </tr>
+        `).join('');
 
     } catch (error) {
 
         console.error('Error:', error);
-        alert('No se pudieron cargar los envíos.');
+        renderTableMessage(
+            tabla,
+            7,
+            'No se pudieron cargar los envíos.',
+            'empty-state text-danger'
+        );
 
     }
 }
@@ -665,47 +1152,62 @@ async function cargarEnvios() {
 // CONSULTAR PAQUETES
 async function cargarPaquetes() {
 
+    const tabla = document.getElementById('tablaPaquetes');
+    if (!tabla) return;
+
+    renderTableLoading(tabla, 8, 'Cargando paquetes...');
+
     try {
 
         const respuesta = await fetch('/paquetes');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar paquetes.');
+
         const paquetes = await respuesta.json();
 
-        const tabla = document.getElementById('tablaPaquetes');
+        if (!paquetes.length) {
+            renderTableMessage(tabla, 8, 'No hay paquetes registrados.');
+            return;
+        }
 
-        tabla.innerHTML = '';
+        tabla.innerHTML = paquetes.map((paquete, indice) => `
+            <tr>
+                <td>${indice + 1}</td>
+                <td><strong>${escapeHtml(paquete.codigo_seguimiento)}</strong></td>
+                <td>${escapeHtml(paquete.descripcion)}</td>
+                <td>${formatoNumero(paquete.peso)} kg</td>
+                <td>${formatoNumero(paquete.alto)} cm</td>
+                <td>${formatoNumero(paquete.ancho)} cm</td>
+                <td>${formatoNumero(paquete.largo)} cm</td>
+                <td class="table-actions">
+                    <button
+                        type="button"
+                        class="btn btn-warning btn-sm"
+                        aria-label="Editar paquete ${Number(paquete.id_paquete)}"
+                        onclick="editarPaquete(${Number(paquete.id_paquete)})">
+                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+                    </button>
 
-        paquetes.forEach((paquete, indice) => {
-
-            tabla.innerHTML += `
-                <tr>
-                    <td>${indice + 1}</td>
-                    <td>${paquete.codigo_seguimiento}</td>
-                    <td>${paquete.descripcion}</td>
-                    <td>${paquete.peso}</td>
-                    <td>${paquete.alto}</td>
-                    <td>${paquete.ancho}</td>
-                    <td>${paquete.largo}</td>
-                    <td>
-                        <button class="btn btn-warning btn-sm"
-                            onclick="editarPaquete(${paquete.id_paquete})">
-                            Editar
-                        </button>
-
-                        <button class="btn btn-danger btn-sm"
-                            onclick="eliminarPaquete(${paquete.id_paquete})">
-                            Eliminar
-                        </button>
-                    </td>
-                </tr>
-            `;
-
-        });
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        aria-label="Eliminar paquete ${Number(paquete.id_paquete)}"
+                        onclick="eliminarPaquete(${Number(paquete.id_paquete)})">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar
+                    </button>
+                </td>
+            </tr>
+        `).join('');
 
     } catch (error) {
 
         console.error('Error al cargar paquetes:', error);
 
-        alert('No se pudieron cargar los paquetes.');
+        renderTableMessage(
+            tabla,
+            8,
+            'No se pudieron cargar los paquetes.',
+            'empty-state text-danger'
+        );
 
     }
 
@@ -715,30 +1217,37 @@ async function cargarPaquetes() {
 // CARGAR ENVIOS PARA REGISTRAR PAQUETES
 async function cargarDatosPaquete() {
 
+    const selectEnvio = document.getElementById('envioPaquete');
+    if (!selectEnvio) return;
+
+    const inicial = new Option('Seleccione un envío', '');
+    selectEnvio.replaceChildren(inicial);
+
     try {
 
         const respuesta = await fetch('/envios');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar envíos.');
+
         const envios = await respuesta.json();
 
-        const selectEnvio = document.getElementById('envioPaquete');
+        if (!envios.length) {
+            inicial.textContent = 'No hay envíos disponibles';
+            return;
+        }
 
-        selectEnvio.innerHTML = '<option value="">Seleccione un envío</option>';
+        const opciones = envios.map(envio => new Option(
+            `${envio.codigo_seguimiento}${envio.destinatario ? ` — ${envio.destinatario}` : ''}`,
+            envio.id_envio
+        ));
 
-        envios.forEach(envio => {
-
-            selectEnvio.innerHTML += `
-                <option value="${envio.id_envio}">
-                    ${envio.codigo_seguimiento}
-                </option>
-            `;
-
-        });
+        selectEnvio.replaceChildren(inicial, ...opciones);
 
     } catch (error) {
 
         console.error('Error al cargar envíos:', error);
 
-        alert('No se pudieron cargar los envíos.');
+        inicial.textContent = 'No se pudieron cargar los envíos';
+        notificar('No se pudieron cargar los envíos.', 'error');
 
     }
 
@@ -748,18 +1257,23 @@ async function cargarDatosPaquete() {
 // MOSTRAR FORMULARIO DE PAQUETES
 async function mostrarFormularioPaquete() {
 
-    const formulario = document.getElementById('formularioPaquete');
+    const panel = document.getElementById('formularioPaquete');
+    const formulario = document.getElementById('formPaquete');
 
-    if (formulario.style.display === 'none') {
-
-        formulario.style.display = 'block';
-
+    if (panel.style.display === 'none') {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'block';
         await cargarDatosPaquete();
-
+    } else if (formulario.dataset.idEditar) {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'block';
+        await cargarDatosPaquete();
     } else {
-
-        formulario.style.display = 'none';
-
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        panel.style.display = 'none';
     }
 
 }
@@ -774,6 +1288,13 @@ if (formularioPaquete) {
     formularioPaquete.addEventListener('submit', async function(event) {
 
         event.preventDefault();
+
+        if (formularioPaquete.dataset.sending === 'true') return;
+        formularioPaquete.dataset.sending = 'true';
+
+        const botonGuardar = formularioPaquete.querySelector('button[type="submit"]');
+        if (botonGuardar) botonGuardar.disabled = true;
+        formularioPaquete.setAttribute('aria-busy', 'true');
 
         const token = localStorage.getItem('token');
 
@@ -808,7 +1329,7 @@ if (formularioPaquete) {
 
             if (respuesta.ok) {
 
-                alert(datos.mensaje || 'Operacion realizada correctamente.');
+                notificar(datos.mensaje || 'Operación realizada correctamente.');
 
                 formularioPaquete.reset();
 
@@ -820,7 +1341,7 @@ if (formularioPaquete) {
 
             } else {
 
-                alert(datos.mensaje || datos.msg || 'No se pudo realizar la operacion.');
+                notificar(datos.mensaje || datos.msg || 'No se pudo realizar la operación.');
 
             }
 
@@ -828,8 +1349,12 @@ if (formularioPaquete) {
 
             console.error('Error:', error);
 
-            alert('Error al conectar con el servidor.');
+            notificar('Error al conectar con el servidor.');
 
+        } finally {
+            delete formularioPaquete.dataset.sending;
+            formularioPaquete.removeAttribute('aria-busy');
+            if (botonGuardar) botonGuardar.disabled = false;
         }
 
     });
@@ -844,12 +1369,14 @@ async function editarPaquete(id) {
     try {
 
         const respuesta = await fetch('/paquetes');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar los paquetes.');
+
         const paquetes = await respuesta.json();
 
         const paquete = paquetes.find(p => p.id_paquete === id);
 
         if (!paquete) {
-            alert('No se encontro el paquete');
+            notificar('No se encontró el paquete.', 'error');
             return;
         }
 
@@ -870,7 +1397,7 @@ async function editarPaquete(id) {
 
         console.error('Error al cargar el paquete:', error);
 
-        alert('No se pudo cargar el paquete');
+        notificar('No se pudo cargar el paquete');
 
     }
 
@@ -882,12 +1409,14 @@ async function editarEnvio(id) {
     try {
 
         const respuesta = await fetch('/envios');
+        if (!respuesta.ok) throw new Error('No se pudieron cargar los envíos.');
+
         const envios = await respuesta.json();
 
         const envio = envios.find(e => e.id_envio === id);
 
         if (!envio) {
-            alert('No se encontro el envio');
+            notificar('No se encontró el envío.', 'error');
             return;
         }
 
@@ -897,55 +1426,45 @@ async function editarEnvio(id) {
 
         await cargarDatosEnvio();
 
-        // Cargar todos los clientes, incluidos los inactivos
-        const respuestaClientes = await fetch('/clientes?todos=true');
+        // Cargar todos los clientes y repartidores, incluidos los inactivos.
+        const [respuestaClientes, respuestaRepartidores] = await Promise.all([
+            fetch('/clientes?todos=true'),
+            fetch('/repartidores?todos=true')
+        ]);
+
+        if (!respuestaClientes.ok || !respuestaRepartidores.ok) {
+            throw new Error('No se pudieron cargar todos los datos del envío.');
+        }
+
         const clientes = await respuestaClientes.json();
+        const repartidores = await respuestaRepartidores.json();
 
         const remitente = document.getElementById('remitenteEnvio');
         const destinatario = document.getElementById('destinatarioEnvio');
-
-        clientes.forEach(cliente => {
-
-            const nombreCompleto = `${cliente.nombres} ${cliente.apellidos}`;
-
-            if (!remitente.querySelector(`option[value="${cliente.id_cliente}"]`)) {
-                remitente.innerHTML += `
-                    <option value="${cliente.id_cliente}">
-                        ${nombreCompleto} (${cliente.estado})
-                    </option>
-                `;
-            }
-
-            if (!destinatario.querySelector(`option[value="${cliente.id_cliente}"]`)) {
-                destinatario.innerHTML += `
-                    <option value="${cliente.id_cliente}">
-                        ${nombreCompleto} (${cliente.estado})
-                    </option>
-                `;
-            }
-
-        });
-
-        // Cargar todos los repartidores, incluidos los inactivos
-        const respuestaRepartidores = await fetch('/repartidores?todos=true');
-        const repartidores = await respuestaRepartidores.json();
-
         const selectRepartidor = document.getElementById('repartidorEnvio');
 
-        repartidores.forEach(repartidor => {
+        clientes.forEach(cliente => {
+            const nombreCompleto = `${cliente.nombres} ${cliente.apellidos} (${etiquetaEstado(cliente.estado)})`;
+            const valor = String(cliente.id_cliente);
 
-            if (
-                !selectRepartidor.querySelector(
-                    `option[value="${repartidor.id_repartidor}"]`
-                )
-            ) {
-                selectRepartidor.innerHTML += `
-                    <option value="${repartidor.id_repartidor}">
-                        ${repartidor.nombres} ${repartidor.apellidos} (${repartidor.estado})
-                    </option>
-                `;
+            if (![...remitente.options].some(opcion => opcion.value === valor)) {
+                remitente.appendChild(new Option(nombreCompleto, valor));
             }
 
+            if (![...destinatario.options].some(opcion => opcion.value === valor)) {
+                destinatario.appendChild(new Option(nombreCompleto, valor));
+            }
+        });
+
+        repartidores.forEach(repartidor => {
+            const valor = String(repartidor.id_repartidor);
+
+            if (![...selectRepartidor.options].some(opcion => opcion.value === valor)) {
+                selectRepartidor.appendChild(new Option(
+                    `${repartidor.nombres} ${repartidor.apellidos} (${etiquetaEstado(repartidor.estado)})`,
+                    valor
+                ));
+            }
         });
 
         document.getElementById('remitenteEnvio').value = envio.id_remitente;
@@ -954,13 +1473,14 @@ async function editarEnvio(id) {
         document.getElementById('origenEnvio').value = envio.direccion_origen;
         document.getElementById('destinoEnvio').value = envio.direccion_destino;
         document.getElementById('estadoEnvio').value = envio.estado_actual;
+        document.getElementById('estadoEnvio').disabled = false;
         document.getElementById('formEnvio').dataset.codigoSeguimiento = envio.codigo_seguimiento;
         document.getElementById('formEnvio').dataset.idEditar = id;
 
     } catch (error) {
 
-        console.error('Error al cargar el envio:', error);
-        alert('No se pudo cargar el envio');
+        console.error('Error al cargar el envío:', error);
+        notificar('No se pudo cargar el envío.', 'error');
 
     }
 }
@@ -969,56 +1489,54 @@ async function editarEnvio(id) {
 // CARGAR CLIENTES Y REPARTIDORES EN EL FORMULARIO DE ENVIOS
 async function cargarDatosEnvio() {
 
+    const remitente = document.getElementById('remitenteEnvio');
+    const destinatario = document.getElementById('destinatarioEnvio');
+    const repartidor = document.getElementById('repartidorEnvio');
+
+    if (!remitente || !destinatario || !repartidor) return;
+
+    remitente.replaceChildren(new Option('Seleccione un remitente', ''));
+    destinatario.replaceChildren(new Option('Seleccione un destinatario', ''));
+    repartidor.replaceChildren(new Option('Seleccione un repartidor', ''));
+
     try {
 
-        const respuestaClientes = await fetch('/clientes');
-        const clientes = await respuestaClientes.json();
+        const [respuestaClientes, respuestaRepartidores] = await Promise.all([
+            fetch('/clientes'),
+            fetch('/repartidores')
+        ]);
 
-        const respuestaRepartidores = await fetch('/repartidores');
+        if (!respuestaClientes.ok || !respuestaRepartidores.ok) {
+            throw new Error('No se pudieron cargar los datos del envío.');
+        }
+
+        const clientes = await respuestaClientes.json();
         const repartidores = await respuestaRepartidores.json();
 
-        const remitente = document.getElementById('remitenteEnvio');
-        const destinatario = document.getElementById('destinatarioEnvio');
-        const repartidor = document.getElementById('repartidorEnvio');
+        const opcionesClientes = clientes.map(cliente => new Option(
+            `${cliente.nombres} ${cliente.apellidos}`,
+            cliente.id_cliente
+        ));
 
-        remitente.innerHTML = '<option value="">Seleccione un remitente</option>';
-        destinatario.innerHTML = '<option value="">Seleccione un destinatario</option>';
-        repartidor.innerHTML = '<option value="">Seleccione un repartidor</option>';
+        remitente.replaceChildren(remitente.options[0], ...opcionesClientes.map(opcion => opcion.cloneNode(true)));
+        destinatario.replaceChildren(
+            destinatario.options[0],
+            ...opcionesClientes.map(opcion => opcion.cloneNode(true))
+        );
 
-        clientes.forEach(cliente => {
-
-            const nombreCompleto = `${cliente.nombres} ${cliente.apellidos}`;
-
-            remitente.innerHTML += `
-                <option value="${cliente.id_cliente}">
-                    ${nombreCompleto}
-                </option>
-            `;
-
-            destinatario.innerHTML += `
-                <option value="${cliente.id_cliente}">
-                    ${nombreCompleto}
-                </option>
-            `;
-
-        });
-
-        repartidores
+        const opcionesRepartidores = repartidores
             .filter(r => r.estado === 'activo')
-            .forEach(r => {
+            .map(r => new Option(
+                `${r.nombres} ${r.apellidos}`,
+                r.id_repartidor
+            ));
 
-                repartidor.innerHTML += `
-                    <option value="${r.id_repartidor}">
-                        ${r.nombres} ${r.apellidos}
-                    </option>
-                `;
-
-            });
+        repartidor.replaceChildren(repartidor.options[0], ...opcionesRepartidores);
 
     } catch (error) {
 
         console.error('Error:', error);
-        alert('No se pudieron cargar los datos del envío.');
+        notificar('No se pudieron cargar los datos del envío.', 'error');
 
     }
 }
@@ -1026,18 +1544,28 @@ async function cargarDatosEnvio() {
 // MOSTRAR FORMULARIO DE ENVIO
 async function mostrarFormularioEnvio() {
 
-    const formulario = document.getElementById('formularioEnvio');
+    const panel = document.getElementById('formularioEnvio');
+    const formulario = document.getElementById('formEnvio');
 
-    if (formulario.style.display === 'none') {
-
-        formulario.style.display = 'block';
-
+    if (panel.style.display === 'none') {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        delete formulario.dataset.codigoSeguimiento;
+        panel.style.display = 'block';
+        document.getElementById('estadoEnvio').value = 'registrado';
+        document.getElementById('estadoEnvio').disabled = true;
         await cargarDatosEnvio();
-
+    } else if (formulario.dataset.idEditar) {
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        delete formulario.dataset.codigoSeguimiento;
+        panel.style.display = 'block';
+        await cargarDatosEnvio();
     } else {
-
-        formulario.style.display = 'none';
-
+        formulario.reset();
+        delete formulario.dataset.idEditar;
+        delete formulario.dataset.codigoSeguimiento;
+        panel.style.display = 'none';
     }
 }
 
@@ -1051,6 +1579,13 @@ if (formularioEnvio) {
 
         event.preventDefault();
 
+        if (formularioEnvio.dataset.sending === 'true') return;
+        formularioEnvio.dataset.sending = 'true';
+
+        const botonGuardar = formularioEnvio.querySelector('button[type="submit"]');
+        if (botonGuardar) botonGuardar.disabled = true;
+        formularioEnvio.setAttribute('aria-busy', 'true');
+
         const token = localStorage.getItem('token');
 
         const idEditar = formularioEnvio.dataset.idEditar;
@@ -1058,12 +1593,11 @@ if (formularioEnvio) {
         const datosEnvio = {
             id_remitente: document.getElementById('remitenteEnvio').value,
             id_destinatario: document.getElementById('destinatarioEnvio').value,
-            id_repartidor: document.getElementById('repartidorEnvio').value,
+            id_repartidor: document.getElementById('repartidorEnvio').value || null,
             direccion_origen: document.getElementById('origenEnvio').value,
             direccion_destino: document.getElementById('destinoEnvio').value,
             estado_actual: document.getElementById('estadoEnvio').value
         };
-        console.log('Datos del envío:', datosEnvio);
         // Si estamos editando, conservamos el código de seguimiento
         if (idEditar) {
             datosEnvio.codigo_seguimiento = formularioEnvio.dataset.codigoSeguimiento;
@@ -1089,7 +1623,7 @@ if (formularioEnvio) {
 
             if (respuesta.ok) {
 
-                alert(datos.mensaje || 'Operacion realizada correctamente.');
+                notificar(datos.mensaje || 'Operación realizada correctamente.');
 
                 formularioEnvio.reset();
 
@@ -1102,7 +1636,7 @@ if (formularioEnvio) {
 
             } else {
 
-                alert(datos.mensaje || datos.msg || 'No se pudo realizar la operacion.');
+                notificar(datos.mensaje || datos.msg || 'No se pudo realizar la operación.');
 
             }
 
@@ -1110,8 +1644,12 @@ if (formularioEnvio) {
 
             console.error('Error:', error);
 
-            alert('Error al conectar con el servidor.');
+            notificar('Error al conectar con el servidor.');
 
+        } finally {
+            delete formularioEnvio.dataset.sending;
+            formularioEnvio.removeAttribute('aria-busy');
+            if (botonGuardar) botonGuardar.disabled = false;
         }
 
     });
@@ -1121,7 +1659,7 @@ if (formularioEnvio) {
 // ELIMINAR ENVIO
 async function eliminarEnvio(id) {
 
-    const confirmar = confirm('¿Esta seguro de eliminar este envio?');
+    const confirmar = confirm('¿Estás seguro de eliminar este envío?');
 
     if (!confirmar) {
         return;
@@ -1142,13 +1680,13 @@ async function eliminarEnvio(id) {
 
         if (respuesta.ok) {
 
-            alert(datos.mensaje || 'Envio eliminado correctamente.');
+            notificar(datos.mensaje || 'Envio eliminado correctamente.');
 
             cargarEnvios();
 
         } else {
 
-            alert(datos.mensaje || datos.msg || 'No se pudo eliminar el envio.');
+            notificar(datos.mensaje || datos.msg || 'No se pudo eliminar el envío.');
 
         }
 
@@ -1156,7 +1694,7 @@ async function eliminarEnvio(id) {
 
         console.error('Error:', error);
 
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 }
@@ -1165,7 +1703,7 @@ async function eliminarEnvio(id) {
 // ELIMINAR PAQUETE
 async function eliminarPaquete(id) {
 
-    const confirmar = confirm('¿Esta seguro de eliminar este paquete?');
+    const confirmar = confirm('¿Estás seguro de eliminar este paquete?');
 
     if (!confirmar) {
         return;
@@ -1186,13 +1724,13 @@ async function eliminarPaquete(id) {
 
         if (respuesta.ok) {
 
-            alert(datos.mensaje || 'Paquete eliminado correctamente.');
+            notificar(datos.mensaje || 'Paquete eliminado correctamente.');
 
             cargarPaquetes();
 
         } else {
 
-            alert(datos.mensaje || datos.msg || 'No se pudo eliminar el paquete.');
+            notificar(datos.mensaje || datos.msg || 'No se pudo eliminar el paquete.');
 
         }
 
@@ -1200,7 +1738,7 @@ async function eliminarPaquete(id) {
 
         console.error('Error:', error);
 
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 
@@ -1231,28 +1769,32 @@ if (formularioSeguimiento) {
 
             if (respuesta.ok) {
 
+                const historial = Array.isArray(datos.historial) ? datos.historial : [];
+
                 informacion.innerHTML = `
-                    <p><strong>Código:</strong> ${datos.codigo_seguimiento}</p>
-                    <p><strong>Remitente:</strong> ${datos.remitente}</p>
-                    <p><strong>Destinatario:</strong> ${datos.destinatario}</p>
-                    <p><strong>Origen:</strong> ${datos.direccion_origen}</p>
-                    <p><strong>Destino:</strong> ${datos.direccion_destino}</p>
-                    <p><strong>Estado actual:</strong> ${datos.estado_actual}</p>
+                    <div class="tracking-summary">
+                        <p><strong>Código:</strong> ${escapeHtml(datos.codigo_seguimiento)}</p>
+                        <p><strong>Remitente:</strong> ${escapeHtml(datos.remitente)}</p>
+                        <p><strong>Destinatario:</strong> ${escapeHtml(datos.destinatario)}</p>
+                        <p><strong>Origen:</strong> ${escapeHtml(datos.direccion_origen)}</p>
+                        <p><strong>Destino:</strong> ${escapeHtml(datos.direccion_destino)}</p>
+                        <p><strong>Estado actual:</strong> <span class="status-badge status-${escapeHtml(datos.estado_actual)}">${escapeHtml(etiquetaEstado(datos.estado_actual))}</span></p>
+                    </div>
                     <h5 class="mt-3">Historial de estados</h5>
-                    ${datos.historial.map(item => `
-                        <div class="border rounded p-2 mb-2">
-                            <p><strong>Estado:</strong> ${item.estado}</p>
-                            <p><strong>Fecha:</strong> ${item.fecha_cambio}</p>
-                            <p><strong>Observación:</strong> ${item.observacion || 'Sin observaciones'}</p>
+                    ${historial.length ? historial.map(item => `
+                        <div class="history-item border rounded p-2 mb-2">
+                            <p><strong>Estado:</strong> ${escapeHtml(etiquetaEstado(item.estado))}</p>
+                            <p><strong>Fecha:</strong> ${escapeHtml(formatearFecha(item.fecha_cambio))}</p>
+                            <p><strong>Observación:</strong> ${escapeHtml(item.observacion || 'Sin observaciones')}</p>
                         </div>
-                    `).join('')}
+                    `).join('') : '<p class="empty-state">No hay historial registrado.</p>'}
                 `;
 
             } else {
 
                 informacion.innerHTML = `
                     <p class="text-danger">
-                        ${datos.mensaje || 'No se encontro el envio.'}
+                        ${escapeHtml(datos.mensaje || 'No se encontró el envío.')}
                     </p>
                 `;
 
@@ -1262,7 +1804,7 @@ if (formularioSeguimiento) {
 
             console.error('Error:', error);
 
-            alert('Error al conectar con el servidor.');
+            notificar('Error al conectar con el servidor.');
 
         }
 
@@ -1275,6 +1817,9 @@ if (formularioSeguimiento) {
 async function cargarEntregados() {
 
     const resultado = document.getElementById('resultadoReportes');
+    if (!resultado) return;
+
+    resultado.innerHTML = '<p class="loading-state">Cargando reporte...</p>';
 
     try {
 
@@ -1283,41 +1828,37 @@ async function cargarEntregados() {
 
         if (respuesta.ok) {
 
-            let html = `
-                <div class="card p-4">
+            const envioRows = datos.envios.map(envio => `
+                <tr>
+                    <td>${escapeHtml(envio.codigo_seguimiento)}</td>
+                    <td>${escapeHtml(envio.destinatario)}</td>
+                    <td>${escapeHtml(envio.direccion_destino)}</td>
+                    <td><span class="status-badge status-${escapeHtml(envio.estado_actual)}">${escapeHtml(etiquetaEstado(envio.estado_actual))}</span></td>
+                </tr>
+            `).join('');
+
+            resultado.innerHTML = `
+                <div class="card p-4 report-card">
                     <h5>Envíos entregados</h5>
-                    <p><strong>Total entregados:</strong> ${datos.total_entregados}</p>
+                    <p><strong>Total entregados:</strong> ${Number(datos.total_entregados) || 0}</p>
 
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Destinatario</th>
-                                <th>Dirección destino</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-
-            datos.envios.forEach(envio => {
-                html += `
-                    <tr>
-                        <td>${envio.codigo_seguimiento}</td>
-                        <td>${envio.destinatario}</td>
-                        <td>${envio.direccion_destino}</td>
-                        <td>${envio.estado_actual}</td>
-                    </tr>
-                `;
-            });
-
-            html += `
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Destinatario</th>
+                                    <th scope="col">Dirección destino</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${envioRows || '<tr><td colspan="4" class="empty-state">No hay envíos entregados.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             `;
-
-            resultado.innerHTML = html;
 
         } else {
             resultado.innerHTML = '<p class="text-danger">Error al cargar el reporte.</p>';
@@ -1326,7 +1867,7 @@ async function cargarEntregados() {
     } catch (error) {
 
         console.error('Error:', error);
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 }
@@ -1336,6 +1877,9 @@ async function cargarEntregados() {
 async function cargarPendientes() {
 
     const resultado = document.getElementById('resultadoReportes');
+    if (!resultado) return;
+
+    resultado.innerHTML = '<p class="loading-state">Cargando reporte...</p>';
 
     try {
 
@@ -1344,41 +1888,37 @@ async function cargarPendientes() {
 
         if (respuesta.ok) {
 
-            let html = `
-                <div class="card p-4">
+            const envioRows = datos.envios.map(envio => `
+                <tr>
+                    <td>${escapeHtml(envio.codigo_seguimiento)}</td>
+                    <td>${escapeHtml(envio.destinatario)}</td>
+                    <td>${escapeHtml(envio.direccion_destino)}</td>
+                    <td><span class="status-badge status-${escapeHtml(envio.estado_actual)}">${escapeHtml(etiquetaEstado(envio.estado_actual))}</span></td>
+                </tr>
+            `).join('');
+
+            resultado.innerHTML = `
+                <div class="card p-4 report-card">
                     <h5>Envíos pendientes</h5>
-                    <p><strong>Total pendientes:</strong> ${datos.total_pendientes}</p>
+                    <p><strong>Total pendientes:</strong> ${Number(datos.total_pendientes) || 0}</p>
 
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Destinatario</th>
-                                <th>Dirección destino</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-
-            datos.envios.forEach(envio => {
-                html += `
-                    <tr>
-                        <td>${envio.codigo_seguimiento}</td>
-                        <td>${envio.destinatario}</td>
-                        <td>${envio.direccion_destino}</td>
-                        <td>${envio.estado_actual}</td>
-                    </tr>
-                `;
-            });
-
-            html += `
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Destinatario</th>
+                                    <th scope="col">Dirección destino</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${envioRows || '<tr><td colspan="4" class="empty-state">No hay envíos pendientes.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             `;
-
-            resultado.innerHTML = html;
 
         } else {
             resultado.innerHTML = '<p class="text-danger">Error al cargar el reporte.</p>';
@@ -1387,7 +1927,7 @@ async function cargarPendientes() {
     } catch (error) {
 
         console.error('Error:', error);
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 }
@@ -1397,6 +1937,9 @@ async function cargarPendientes() {
 async function cargarReporteRepartidores() {
 
     const resultado = document.getElementById('resultadoReportes');
+    if (!resultado) return;
+
+    resultado.innerHTML = '<p class="loading-state">Cargando reporte...</p>';
 
     try {
 
@@ -1405,39 +1948,35 @@ async function cargarReporteRepartidores() {
 
         if (respuesta.ok) {
 
-            let html = `
-                <div class="card p-4">
+            const repartidorRows = datos.repartidores.map((repartidor, indice) => `
+                <tr>
+                    <td>${indice + 1}</td>
+                    <td>${escapeHtml(repartidor.repartidor)}</td>
+                    <td><strong>${Number(repartidor.cantidad_envios) || 0}</strong></td>
+                </tr>
+            `).join('');
+
+            resultado.innerHTML = `
+                <div class="card p-4 report-card">
                     <h5>Cantidad de envíos por repartidor</h5>
-                    <p><strong>Total de repartidores:</strong> ${datos.total_repartidores}</p>
+                    <p><strong>Total de repartidores:</strong> ${Number(datos.total_repartidores) || 0}</p>
 
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>N.º</th>
-                                <th>Repartidor</th>
-                                <th>Cantidad de envíos</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-
-            datos.repartidores.forEach((repartidor, indice) => {
-                html += `
-                    <tr>
-                        <td>${indice + 1}</td>
-                        <td>${repartidor.repartidor}</td>
-                        <td>${repartidor.cantidad_envios}</td>
-                    </tr>
-                `;
-            });
-
-            html += `
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">N.º</th>
+                                    <th scope="col">Repartidor</th>
+                                    <th scope="col">Cantidad de envíos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${repartidorRows || '<tr><td colspan="3" class="empty-state">No hay repartidores.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             `;
-
-            resultado.innerHTML = html;
 
         } else {
             resultado.innerHTML = '<p class="text-danger">Error al cargar el reporte.</p>';
@@ -1446,7 +1985,7 @@ async function cargarReporteRepartidores() {
     } catch (error) {
 
         console.error('Error:', error);
-        alert('Error al conectar con el servidor.');
+        notificar('Error al conectar con el servidor.');
 
     }
 }

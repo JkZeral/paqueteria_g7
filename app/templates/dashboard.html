@@ -4,15 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Panel profesional de gestión de clientes, envíos, paquetes y repartidores de CargoExpress.">
+    <meta name="theme-color" content="#1F3B34">
 
     <title>Panel Principal | CargoExpress</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20261210-client-form">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
 <body class="dashboard-body">
+
+<a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
 <div class="app-layout">
 
@@ -21,7 +25,7 @@
 
         <div class="sidebar-brand">
             <div class="brand-icon">
-                <i class="bi bi-box-seam-fill"></i>
+                <i aria-hidden="true" class="bi bi-box-seam-fill"></i>
             </div>
             <div>
                 <h4>CargoExpress</h4>
@@ -33,40 +37,40 @@
 
         <nav class="sidebar-menu">
 
-            <button class="menu-item active" onclick="mostrarSeccion('inicio')" id="menu-inicio">
-                <i class="bi bi-grid-1x2-fill"></i>
+            <button type="button" class="menu-item active" onclick="mostrarSeccion('inicio')" id="menu-inicio" aria-current="page">
+                <i aria-hidden="true" class="bi bi-grid-1x2-fill"></i>
                 <span>Panel principal</span>
             </button>
 
-            <button class="menu-item" onclick="mostrarSeccion('clientes')" id="menu-clientes">
-                <i class="bi bi-people-fill"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('clientes')" id="menu-clientes">
+                <i aria-hidden="true" class="bi bi-people-fill"></i>
                 <span>Clientes</span>
             </button>
 
-            <button class="menu-item" onclick="mostrarSeccion('repartidores')" id="menu-repartidores">
-                <i class="bi bi-bicycle"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('repartidores')" id="menu-repartidores">
+                <i aria-hidden="true" class="bi bi-bicycle"></i>
                 <span>Repartidores</span>
             </button>
 
-            <button class="menu-item" onclick="mostrarSeccion('envios')" id="menu-envios">
-                <i class="bi bi-truck"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('envios')" id="menu-envios">
+                <i aria-hidden="true" class="bi bi-truck"></i>
                 <span>Envíos</span>
             </button>
 
-            <button class="menu-item" onclick="mostrarSeccion('paquetes')" id="menu-paquetes">
-                <i class="bi bi-box-seam"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('paquetes')" id="menu-paquetes">
+                <i aria-hidden="true" class="bi bi-box-seam"></i>
                 <span>Paquetes</span>
             </button>
 
             <div class="sidebar-label mt-4">SERVICIOS</div>
 
-            <button class="menu-item" onclick="mostrarSeccion('seguimiento')" id="menu-seguimiento">
-                <i class="bi bi-geo-alt-fill"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('seguimiento')" id="menu-seguimiento">
+                <i aria-hidden="true" class="bi bi-geo-alt-fill"></i>
                 <span>Seguimiento</span>
             </button>
 
-            <button class="menu-item" onclick="mostrarSeccion('reportes')" id="menu-reportes">
-                <i class="bi bi-bar-chart-fill"></i>
+            <button type="button" class="menu-item" onclick="mostrarSeccion('reportes')" id="menu-reportes">
+                <i aria-hidden="true" class="bi bi-bar-chart-fill"></i>
                 <span>Reportes</span>
             </button>
 
@@ -75,7 +79,7 @@
         <div class="sidebar-bottom">
             <div class="admin-info">
                 <div class="admin-avatar">
-                    <i class="bi bi-person-fill"></i>
+                    <i aria-hidden="true" class="bi bi-person-fill"></i>
                 </div>
                 <div>
                     <strong>Administrador</strong>
@@ -83,8 +87,8 @@
                 </div>
             </div>
 
-            <button class="logout-button" id="btnCerrarSesion">
-                <i class="bi bi-box-arrow-left"></i>
+            <button type="button" class="logout-button" id="btnCerrarSesion">
+                <i aria-hidden="true" class="bi bi-box-arrow-left"></i>
                 Cerrar sesión
             </button>
         </div>
@@ -93,7 +97,7 @@
 
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="main-content">
+    <main class="main-content" id="contenido-principal">
 
         <header class="top-header">
             <div>
@@ -119,8 +123,8 @@
                 </div>
 
                 <div class="welcome-illustration">
-                    <i class="bi bi-box-seam-fill"></i>
-                    <i class="bi bi-truck"></i>
+                    <i aria-hidden="true" class="bi bi-box-seam-fill"></i>
+                    <i aria-hidden="true" class="bi bi-truck"></i>
                 </div>
             </div>
 
@@ -133,58 +137,58 @@
 
             <div class="dashboard-grid">
 
-                <div class="dashboard-card card-clients" onclick="mostrarSeccion('clientes')">
+                <div class="dashboard-card card-clients" role="button" tabindex="0" aria-label="Administrar clientes" onclick="mostrarSeccion('clientes')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-people-fill"></i>
+                        <i aria-hidden="true" class="bi bi-people-fill"></i>
                     </div>
                     <h4>Clientes</h4>
                     <p>Registra y administra la información de tus clientes.</p>
-                    <span>Administrar <i class="bi bi-arrow-right"></i></span>
+                    <span>Administrar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
-                <div class="dashboard-card card-delivery" onclick="mostrarSeccion('repartidores')">
+                <div class="dashboard-card card-delivery" role="button" tabindex="0" aria-label="Administrar repartidores" onclick="mostrarSeccion('repartidores')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-bicycle"></i>
+                        <i aria-hidden="true" class="bi bi-bicycle"></i>
                     </div>
                     <h4>Repartidores</h4>
                     <p>Gestiona el personal encargado de las entregas.</p>
-                    <span>Administrar <i class="bi bi-arrow-right"></i></span>
+                    <span>Administrar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
-                <div class="dashboard-card card-shipping" onclick="mostrarSeccion('envios')">
+                <div class="dashboard-card card-shipping" role="button" tabindex="0" aria-label="Administrar envíos" onclick="mostrarSeccion('envios')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-truck"></i>
+                        <i aria-hidden="true" class="bi bi-truck"></i>
                     </div>
                     <h4>Envíos</h4>
                     <p>Registra y actualiza los envíos realizados.</p>
-                    <span>Administrar <i class="bi bi-arrow-right"></i></span>
+                    <span>Administrar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
-                <div class="dashboard-card card-packages" onclick="mostrarSeccion('paquetes')">
+                <div class="dashboard-card card-packages" role="button" tabindex="0" aria-label="Administrar paquetes" onclick="mostrarSeccion('paquetes')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-box-seam"></i>
+                        <i aria-hidden="true" class="bi bi-box-seam"></i>
                     </div>
                     <h4>Paquetes</h4>
                     <p>Controla las características de cada paquete.</p>
-                    <span>Administrar <i class="bi bi-arrow-right"></i></span>
+                    <span>Administrar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
-                <div class="dashboard-card card-tracking" onclick="mostrarSeccion('seguimiento')">
+                <div class="dashboard-card card-tracking" role="button" tabindex="0" aria-label="Consultar seguimiento" onclick="mostrarSeccion('seguimiento')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-geo-alt-fill"></i>
+                        <i aria-hidden="true" class="bi bi-geo-alt-fill"></i>
                     </div>
                     <h4>Seguimiento</h4>
                     <p>Consulta el estado y recorrido de los envíos.</p>
-                    <span>Consultar <i class="bi bi-arrow-right"></i></span>
+                    <span>Consultar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
-                <div class="dashboard-card card-reports" onclick="mostrarSeccion('reportes')">
+                <div class="dashboard-card card-reports" role="button" tabindex="0" aria-label="Ver reportes" onclick="mostrarSeccion('reportes')">
                     <div class="dashboard-card-icon">
-                        <i class="bi bi-bar-chart-fill"></i>
+                        <i aria-hidden="true" class="bi bi-bar-chart-fill"></i>
                     </div>
                     <h4>Reportes</h4>
                     <p>Consulta los informes y resultados del sistema.</p>
-                    <span>Consultar <i class="bi bi-arrow-right"></i></span>
+                    <span>Consultar <i aria-hidden="true" class="bi bi-arrow-right"></i></span>
                 </div>
 
             </div>
@@ -198,16 +202,39 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">GESTIÓN DE DATOS</span>
-                        <h3><i class="bi bi-people-fill"></i> Administración de Clientes</h3>
+                        <h3><i aria-hidden="true" class="bi bi-people-fill"></i> Administración de Clientes</h3>
                         <p>Registra y consulta los clientes del sistema.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <form id="formBuscarCI" class="search-form" role="search">
+                        <label class="form-label" for="buscarCI">Buscar por CI</label>
+                        <div class="input-group">
+                            <span class="input-group-text" aria-hidden="true">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input
+                                type="search"
+                                id="buscarCI"
+                                class="form-control"
+                                placeholder="Escriba el CI completo"
+                                maxlength="20"
+                                autocomplete="off"
+                                spellcheck="false"
+                            >
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                            </button>
+                            <button class="btn btn-outline-secondary" type="reset">
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Ver todos
+                            </button>
+                        </div>
+                    </form>
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
-                <button class="btn btn-primary mb-4" onclick="mostrarFormularioCliente()">
-                    <i class="bi bi-plus-lg"></i> Registrar cliente
+                <button type="button" class="btn btn-primary mb-4" onclick="mostrarFormularioCliente()">
+                    <i aria-hidden="true" class="bi bi-plus-lg"></i> Registrar cliente
                 </button>
 
                 <div id="formularioCliente" style="display:none;">
@@ -215,27 +242,82 @@
                     <form id="formCliente">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Nombres</label>
-                                <input type="text" class="form-control" id="nombresCliente" required>
+                                <label class="form-label" for="nombresCliente">Nombres</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nombresCliente"
+                                    required
+                                    autocomplete="given-name"
+                                >
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Apellidos</label>
-                                <input type="text" class="form-control" id="apellidosCliente" required>
+                                <label class="form-label" for="apellidosCliente">Apellidos</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="apellidosCliente"
+                                    required
+                                    autocomplete="family-name"
+                                >
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Teléfono</label>
-                                <input type="text" class="form-control" id="telefonoCliente" required>
+                                <label for="ciCliente" class="form-label">CI</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="ciCliente"
+                                    maxlength="20"
+                                    required
+                                    aria-describedby="ciClienteError"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                >
+                                <p id="ciClienteError" class="field-error" role="alert" hidden></p>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Correo</label>
-                                <input type="email" class="form-control" id="correoCliente">
+                                <label class="form-label" for="telefonoCliente">Teléfono</label>
+                                <input
+                                    type="tel"
+                                    class="form-control"
+                                    id="telefonoCliente"
+                                    required
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                >
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="correoCliente">Correo</label>
+                                <input
+                                    type="email"
+                                    class="form-control"
+                                    id="correoCliente"
+                                    autocomplete="email"
+                                >
                             </div>
                             <div class="col-12 mb-3">
-                                <label class="form-label">Dirección</label>
-                                <input type="text" class="form-control" id="direccionCliente" required>
+                                <label class="form-label" for="direccionCliente">Dirección</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="direccionCliente"
+                                    required
+                                    autocomplete="street-address"
+                                >
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Guardar cliente</button>
+                        <div class="form-actions" role="group" aria-label="Acciones">
+                            <button type="submit" class="btn btn-primary">
+                                <i aria-hidden="true" class="bi bi-check-lg"></i> Guardar cliente
+                            </button>
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="cancelarFormulario('formularioCliente', 'formCliente')"
+                            >
+                                <i aria-hidden="true" class="bi bi-x-lg"></i> Cancelar
+                            </button>
+                        </div>
                     </form>
                     <hr>
                 </div>
@@ -245,8 +327,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>N.º</th><th>Nombres</th><th>Apellidos</th>
-                                <th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Acciones</th>
+                                <th scope="col">N.º</th><th scope="col">Nombres</th><th scope="col">Apellidos</th><th scope="col">CI</th>
+                                <th scope="col">Teléfono</th><th scope="col">Correo</th><th scope="col">Dirección</th><th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaClientes"></tbody>
@@ -262,16 +344,16 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">GESTIÓN DE PERSONAL</span>
-                        <h3><i class="bi bi-bicycle"></i> Administración de Repartidores</h3>
+                        <h3><i aria-hidden="true" class="bi bi-bicycle"></i> Administración de Repartidores</h3>
                         <p>Administra los repartidores encargados de las entregas.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
-                <button class="btn btn-primary mb-4" onclick="mostrarFormularioRepartidor()">
-                    <i class="bi bi-plus-lg"></i> Registrar repartidor
+                <button type="button" class="btn btn-primary mb-4" onclick="mostrarFormularioRepartidor()">
+                    <i aria-hidden="true" class="bi bi-plus-lg"></i> Registrar repartidor
                 </button>
 
                 <div id="formularioRepartidor" style="display:none;" class="form-panel">
@@ -279,26 +361,29 @@
                     <form id="formRepartidor">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Nombres</label>
+                                <label class="form-label" for="nombresRepartidor">Nombres</label>
                                 <input type="text" id="nombresRepartidor" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Apellidos</label>
+                                <label class="form-label" for="apellidosRepartidor">Apellidos</label>
                                 <input type="text" id="apellidosRepartidor" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Teléfono</label>
+                                <label class="form-label" for="telefonoRepartidor">Teléfono</label>
                                 <input type="text" id="telefonoRepartidor" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Estado</label>
+                                <label class="form-label" for="estadoRepartidor">Estado</label>
                                 <select id="estadoRepartidor" class="form-select" required>
                                     <option value="activo">Activo</option>
                                     <option value="inactivo">Inactivo</option>
                                 </select>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Guardar repartidor</button>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar repartidor</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="cancelarFormulario('formularioRepartidor', 'formRepartidor')">Cancelar</button>
+                        </div>
                     </form>
                 </div>
 
@@ -306,8 +391,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>N.º</th><th>Nombres</th><th>Apellidos</th>
-                                <th>Teléfono</th><th>Estado</th><th>Acciones</th>
+                                <th scope="col">N.º</th><th scope="col">Nombres</th><th scope="col">Apellidos</th>
+                                <th scope="col">Teléfono</th><th scope="col">Estado</th><th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaRepartidores"></tbody>
@@ -323,16 +408,16 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">GESTIÓN LOGÍSTICA</span>
-                        <h3><i class="bi bi-truck"></i> Administración de Envíos</h3>
+                        <h3><i aria-hidden="true" class="bi bi-truck"></i> Administración de Envíos</h3>
                         <p>Registra y actualiza los envíos del sistema.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
-                <button class="btn btn-primary mb-4" onclick="mostrarFormularioEnvio()">
-                    <i class="bi bi-plus-lg"></i> Registrar envío
+                <button type="button" class="btn btn-primary mb-4" onclick="mostrarFormularioEnvio()">
+                    <i aria-hidden="true" class="bi bi-plus-lg"></i> Registrar envío
                 </button>
 
                 <div id="formularioEnvio" style="display:none;" class="form-panel">
@@ -340,25 +425,25 @@
                     <form id="formEnvio">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Remitente</label>
+                                <label class="form-label" for="remitenteEnvio">Remitente</label>
                                 <select id="remitenteEnvio" class="form-select" required>
                                     <option value="">Seleccione un remitente</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Destinatario</label>
+                                <label class="form-label" for="destinatarioEnvio">Destinatario</label>
                                 <select id="destinatarioEnvio" class="form-select" required>
                                     <option value="">Seleccione un destinatario</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Repartidor</label>
-                                <select id="repartidorEnvio" class="form-select" required>
+                                <label class="form-label" for="repartidorEnvio">Repartidor (opcional)</label>
+                                <select id="repartidorEnvio" class="form-select">
                                     <option value="">Seleccione un repartidor</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Estado del envío</label>
+                                <label class="form-label" for="estadoEnvio">Estado del envío</label>
                                 <select id="estadoEnvio" class="form-select" required>
                                     <option value="registrado">Registrado</option>
                                     <option value="recogido">Recogido</option>
@@ -367,15 +452,18 @@
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Dirección de origen</label>
+                                <label class="form-label" for="origenEnvio">Dirección de origen</label>
                                 <input type="text" id="origenEnvio" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Dirección de destino</label>
+                                <label class="form-label" for="destinoEnvio">Dirección de destino</label>
                                 <input type="text" id="destinoEnvio" class="form-control" required>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Guardar envío</button>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar envío</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="cancelarFormulario('formularioEnvio', 'formEnvio')">Cancelar</button>
+                        </div>
                     </form>
                 </div>
 
@@ -383,8 +471,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>N.º</th><th>Código</th><th>Remitente</th>
-                                <th>Destinatario</th><th>Repartidor</th><th>Estado</th><th>Acciones</th>
+                                <th scope="col">N.º</th><th scope="col">Código</th><th scope="col">Remitente</th>
+                                <th scope="col">Destinatario</th><th scope="col">Repartidor</th><th scope="col">Estado</th><th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaEnvios"></tbody>
@@ -400,16 +488,16 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">GESTIÓN DE MERCADERÍA</span>
-                        <h3><i class="bi bi-box-seam"></i> Administración de Paquetes</h3>
+                        <h3><i aria-hidden="true" class="bi bi-box-seam"></i> Administración de Paquetes</h3>
                         <p>Controla las características y dimensiones de los paquetes.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
-                <button class="btn btn-primary mb-4" onclick="mostrarFormularioPaquete()">
-                    <i class="bi bi-plus-lg"></i> Registrar paquete
+                <button type="button" class="btn btn-primary mb-4" onclick="mostrarFormularioPaquete()">
+                    <i aria-hidden="true" class="bi bi-plus-lg"></i> Registrar paquete
                 </button>
 
                 <div id="formularioPaquete" style="display:none;" class="form-panel">
@@ -417,33 +505,36 @@
                     <form id="formPaquete">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Envío</label>
+                                <label class="form-label" for="envioPaquete">Envío</label>
                                 <select id="envioPaquete" class="form-select" required>
                                     <option value="">Seleccione un envío</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Descripción</label>
+                                <label class="form-label" for="descripcionPaquete">Descripción</label>
                                 <input type="text" id="descripcionPaquete" class="form-control" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Peso (kg)</label>
+                                <label class="form-label" for="pesoPaquete">Peso (kg)</label>
                                 <input type="number" id="pesoPaquete" class="form-control" step="0.01" min="0.01" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Alto (cm)</label>
+                                <label class="form-label" for="altoPaquete">Alto (cm)</label>
                                 <input type="number" id="altoPaquete" class="form-control" step="0.01" min="0.01" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Ancho (cm)</label>
+                                <label class="form-label" for="anchoPaquete">Ancho (cm)</label>
                                 <input type="number" id="anchoPaquete" class="form-control" step="0.01" min="0.01" required>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Largo (cm)</label>
+                                <label class="form-label" for="largoPaquete">Largo (cm)</label>
                                 <input type="number" id="largoPaquete" class="form-control" step="0.01" min="0.01" required>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">Guardar paquete</button>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar paquete</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="cancelarFormulario('formularioPaquete', 'formPaquete')">Cancelar</button>
+                        </div>
                     </form>
                 </div>
 
@@ -451,8 +542,8 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>N.º</th><th>Envío</th><th>Descripción</th>
-                                <th>Peso</th><th>Alto</th><th>Ancho</th><th>Largo</th><th>Acciones</th>
+                                <th scope="col">N.º</th><th scope="col">Envío</th><th scope="col">Descripción</th>
+                                <th scope="col">Peso</th><th scope="col">Alto</th><th scope="col">Ancho</th><th scope="col">Largo</th><th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaPaquetes"></tbody>
@@ -468,23 +559,23 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">CONSULTA LOGÍSTICA</span>
-                        <h3><i class="bi bi-geo-alt-fill"></i> Seguimiento de Envíos</h3>
+                        <h3><i aria-hidden="true" class="bi bi-geo-alt-fill"></i> Seguimiento de Envíos</h3>
                         <p>Consulta el estado y el historial de cada envío.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
                 <div class="form-panel">
                     <h5>Consultar un envío</h5>
                     <form id="formSeguimiento">
-                        <label class="form-label">Código de seguimiento</label>
+                        <label class="form-label" for="codigoSeguimiento">Código de seguimiento</label>
                         <select id="codigoSeguimiento" class="form-select mb-3" required>
                             <option value="">Seleccione un envío</option>
                         </select>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-search"></i> Consultar envío
+                            <i aria-hidden="true" class="bi bi-search"></i> Consultar envío
                         </button>
                     </form>
                 </div>
@@ -503,25 +594,25 @@
                 <div class="section-top">
                     <div>
                         <span class="section-eyebrow">INFORMACIÓN DEL SISTEMA</span>
-                        <h3><i class="bi bi-bar-chart-fill"></i> Reportes del Sistema</h3>
+                        <h3><i aria-hidden="true" class="bi bi-bar-chart-fill"></i> Reportes del Sistema</h3>
                         <p>Consulta los resultados y el estado de las operaciones.</p>
                     </div>
-                    <button class="btn btn-outline-secondary" onclick="volverPanel()">
-                        <i class="bi bi-arrow-left"></i> Volver
+                    <button type="button" class="btn btn-outline-secondary" onclick="volverPanel()">
+                        <i aria-hidden="true" class="bi bi-arrow-left"></i> Volver
                     </button>
                 </div>
 
                 <div class="form-panel">
                     <h5>Selecciona el reporte</h5>
                     <div class="d-flex flex-wrap gap-2">
-                        <button class="btn btn-success" onclick="cargarEntregados()">
-                            <i class="bi bi-check-circle"></i> Envíos entregados
+                        <button type="button" class="btn btn-success" onclick="cargarEntregados()">
+                            <i aria-hidden="true" class="bi bi-check-circle"></i> Envíos entregados
                         </button>
-                        <button class="btn btn-warning" onclick="cargarPendientes()">
-                            <i class="bi bi-clock-history"></i> Envíos pendientes
+                        <button type="button" class="btn btn-warning" onclick="cargarPendientes()">
+                            <i aria-hidden="true" class="bi bi-clock-history"></i> Envíos pendientes
                         </button>
-                        <button class="btn btn-primary" onclick="cargarReporteRepartidores()">
-                            <i class="bi bi-truck"></i> Envíos por repartidor
+                        <button type="button" class="btn btn-primary" onclick="cargarReporteRepartidores()">
+                            <i aria-hidden="true" class="bi bi-truck"></i> Envíos por repartidor
                         </button>
                     </div>
                 </div>
@@ -537,7 +628,7 @@
     </main>
 </div>
 
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=20261210-client-form"></script>
 
 </body>
 </html>
