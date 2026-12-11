@@ -1,0 +1,228 @@
+============================================================
+CargoExpress / Sistema_Paqueteria
+Proyecto Flask + Jinja2 + MariaDB/MySQL
+Iniciar el proyecto en otra PC
+============================================================
+
+1. REQUISITOS
+-------------
+
+- Python 3.12 o superior.
+- pip.
+- MariaDB / MySQL iniciado.
+- XAMPP / LAMPP o el servicio MySQL/MariaDB iniciado.
+- Base de datos `db_paqueteria` ya existente, con sus tablas.
+  No hace falta crear la base ni ejecutar esquema.
+- Internet en la primera instalación para descargar paquetes.
+- No se necesita Node, npm ni compilar frontend.
+
+
+2. COPIAR EL PROYECTO
+---------------------
+
+Copiar toda la carpeta del proyecto.
+Entrar en su raíz, donde están `run.py`, `requirements.txt`,
+`config.py`, `app/`, `.env`, etc.
+
+Ejemplo:
+
+    cd Sistema_Paqueteria
+
+
+3. PREPARAR requirements.txt
+----------------------------
+
+Si `requirements.txt` está en UTF-16, convertirlo UNA VEZ a UTF-8.
+Comprobar con:
+
+    file requirements.txt
+
+Conversión con Python (solo si aparece UTF-16; no repetir si ya es UTF-8):
+
+    python -c "from pathlib import Path; p=Path('requirements.txt'); p.write_text(p.read_text(encoding='utf-16'), encoding='utf-8')"
+
+En Windows, sustituir `python` por `py` si es necesario.
+
+
+4. CREAR Y ACTIVAR ENTORNO VIRTUAL
+----------------------------------
+
+WINDOWS PowerShell
+------------------
+
+    py -m venv .venv
+    .venv\Scripts\Activate.ps1
+
+Si PowerShell bloquea la activación:
+
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .venv\Scripts\Activate.ps1
+
+Instalar dependencias:
+
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+
+
+LINUX / macOS
+-------------
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+
+Con entorno virtual activado, usar `python`.
+
+
+5. CONFIGURAR .env
+------------------
+
+Crear `.env` en la raíz o copiar el `.env` de la PC original.
+No compartir contraseñas, claves secretas, tokens ni `.env` públicamente.
+
+Claves necesarias:
+
+    SECRET_KEY=
+    JWT_SECRET_KEY=
+
+    ADMIN_USER=
+    ADMIN_PASSWORD=
+
+    MYSQL_HOST=localhost
+    MYSQL_PORT=3306
+    MYSQL_USER=
+    MYSQL_PASSWORD=
+    MYSQL_DATABASE=db_paqueteria
+
+Usar los valores reales de cada PC.
+No confundir ADMIN_USER / ADMIN_PASSWORD (login de CargoExpress)
+con MYSQL_USER / MYSQL_PASSWORD (conexión a MariaDB/MySQL).
+
+
+6. BASE DE DATOS
+----------------
+
+Iniciar MariaDB/MySQL.
+
+XAMPP Windows:
+    XAMPP Control Panel → iniciar MySQL/MariaDB.
+
+XAMPP/LAMPP Linux, si aplica:
+    sudo /opt/lampp/lampp start
+    o iniciar mysql/mariadb según la distribución.
+
+Confirmar que `MYSQL_DATABASE=db_paqueteria`.
+Confirmar que `db_paqueteria` ya existe.
+No ejecutar DROP ni borrar datos.
+No hace falta restaurar esquema si ya se copió `db_paqueteria`.
+
+
+7. PROBAR CONEXIÓN (opcional pero recomendado)
+----------------------------------------------
+
+Con entorno virtual activado, en la raíz:
+
+    python probar_conexion.py
+
+Respuesta esperada:
+
+    ¡Conexión con MySQL exitosa!
+    Base de datos: db_paqueteria
+
+
+8. INICIAR
+----------
+
+Con entorno virtual activado:
+
+    python run.py
+
+Sin activar el entorno virtual:
+
+WINDOWS:
+    .venv\Scripts\python.exe run.py
+
+LINUX / macOS:
+    .venv/bin/python run.py
+
+Salida esperada:
+
+    Running on http://127.0.0.1:5000
+
+Abrir:
+
+    http://127.0.0.1:5000
+
+Iniciar sesión con ADMIN_USER / ADMIN_PASSWORD de `.env`.
+No usar MYSQL_USER / MYSQL_PASSWORD para el login.
+
+Recarga sin caché: Ctrl + Shift + R.
+Detener Flask: Ctrl + C.
+
+Si el puerto 5000 está ocupado, cerrar el otro `python run.py`
+o Flask que esté usando ese puerto.
+
+
+9. EXPORTAR UNA COPIA DE db_paqueteria
+---------------------------------------
+
+La exportación genera un archivo `.sql` con esquema + datos + triggers
++ routines. No hace falta detener Flask. No ejecutar restauración.
+
+
+LINUX / macOS
+-------------
+
+Usar `mysqldump`, o `mariadb-dump` si ese es el nombre instalado.
+Ajustar -u, -h, -P y usar -p si la base pide contraseña.
+
+    mkdir -p backups
+
+    mysqldump \
+      --protocol=tcp \
+      -h 127.0.0.1 \
+      -P 3306 \
+      -u root \
+      --single-transaction \
+      --routines \
+      --triggers \
+      --default-character-set=utf8mb4 \
+      db_paqueteria > backups/db_paqueteria.sql
+
+Archivo resultante:
+
+    backups/db_paqueteria.sql
+
+Con `-p`, MySQL pedirá la contraseña. No escribirla directamente
+en el comando. Usar otro nombre de usuario si no se conecta como root.
+
+
+WINDOWS XAMPP
+-------------
+
+Ejecutar en CMD, no en PowerShell, porque `>` puede cambiar la codificación.
+Sustituir C:\xampp por la carpeta real de XAMPP.
+Agregar -p si la base pide contraseña.
+
+    mkdir backups
+    C:\xampp\mysql\bin\mysqldump.exe -h 127.0.0.1 -P 3306 -u root --single-transaction --routines --triggers --default-character-set=utf8mb4 db_paqueteria > backups\db_paqueteria.sql
+
+Archivo resultante:
+
+    backups\db_paqueteria.sql
+
+Si `mysqldump.exe` no está en C:\xampp\mysql\bin, usar su ruta real
+o agregar esa carpeta a PATH. `mariadb-dump.exe`, si existe, también sirve.
+
+
+phpMyAdmin, SI ESTÁ INSTALADO
+----------------------------
+
+Abrir phpMyAdmin → seleccionar `db_paqueteria` → `Exportar`.
+Elegir formato SQL, incluir estructura y datos, y guardar como
+`db_paqueteria.sql`. Verificar que el archivo no quede vacío.
+
+El archivo puede contener datos reales y no incluye `.env`, pero debe
+protegerse y no publicarse. Para forzar permisos en Linux/macOS:
+`chmod 600 backups/db_paqueteria.sql`.
